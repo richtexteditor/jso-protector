@@ -1,12 +1,22 @@
-# jso-protector
+# JavaScript Obfuscator
 
-[![npm version](https://img.shields.io/npm/v/jso-protector.svg)](https://www.npmjs.com/package/jso-protector)
+[![npm version](https://img.shields.io/npm/v/javascriptobfuscator-com.svg)](https://www.npmjs.com/package/javascriptobfuscator-com)
 [![tests](https://github.com/richtexteditor/jso-protector/actions/workflows/test.yml/badge.svg)](https://github.com/richtexteditor/jso-protector/actions/workflows/test.yml)
-[![node](https://img.shields.io/node/v/jso-protector.svg)](https://www.npmjs.com/package/jso-protector)
+[![node](https://img.shields.io/node/v/javascriptobfuscator-com.svg)](https://www.npmjs.com/package/javascriptobfuscator-com)
 
 Obfuscate and protect JavaScript as part of your build: a dependency-free CLI,
 Node API, and plugins for webpack, Vite, Rollup, esbuild, Next.js, Metro, and
 the rest of the toolchain.
+
+> **Two package names, one build.** Install **`javascriptobfuscator-com`** - that
+> is the canonical name. `jso-protector` is the original name and publishes the
+> same code, so existing installs keep working. Whichever you install, the CLI is
+> on your PATH as both `javascriptobfuscator` and `jso-protector`.
+>
+> The bare name `javascriptobfuscator` is not available on npm: the registry
+> refuses it as too similar to an existing package, so `npx javascriptobfuscator`
+> only works once the package is installed in the project. Use
+> `npx javascriptobfuscator-com` for a one-off run with nothing installed.
 
 ```bash
 npm install --save-dev javascriptobfuscator-com
@@ -114,6 +124,296 @@ npx jso-protector --init --init-template turbopack --manifest .next/static-prote
 npx jso-protector --init --init-template expo --input dist --output dist-protected
 ```
 
+## Commands
+
+```bash
+jso-protector --config jso.config.json
+jso-protector --config jso.config.cjs
+jso-protector --version
+jso-protector --version --json
+jso-protector src/app.js
+jso-protector --input dist --output dist-protected
+jso-protector --list-presets --json
+jso-protector --list-options --json
+jso-protector --list-migration-map --json
+jso-protector --explain-compat self-defending --json
+jso-protector --compat-scan --json
+jso-protector --local-only --json
+jso-protector --migrate-javascript-obfuscator javascript-obfuscator.json --output jso.config.json
+jso-protector --migrate-javascript-obfuscator javascript-obfuscator.config.cjs --output jso.config.json
+jso-protector --migrate-js-confuser js-confuser.config.cjs --output jso.config.json
+jso-protector --config jso.config.json --release-check --json
+jso-protector --config jso.config.json --release-check --strict --json
+jso-protector --config jso.config.json --validate-config --json
+jso-protector --config jso.config.json --print-config --json
+jso-protector --init --init-template html-app --manifest dist-protected/jso-manifest.json
+jso-protector --init --init-template electron-app --input out --output out-protected
+jso-protector --init --init-template nextjs-app --manifest .next/static-protected/jso-manifest.json
+jso-protector --init --init-template vite-app --manifest dist-protected/jso-manifest.json
+jso-protector --init --init-template parcel-app --manifest dist-protected/jso-manifest.json
+jso-protector --init --init-template bun-app --manifest dist-protected/jso-manifest.json
+jso-protector --init --init-template browserify-app --manifest dist-protected/jso-manifest.json
+jso-protector --init --init-template webpack-app --manifest dist-protected/jso-manifest.json
+jso-protector --init --init-template rspack-app --manifest dist-protected/jso-manifest.json
+jso-protector --init --init-template turbopack-app --manifest .next/static-protected/jso-manifest.json
+jso-protector --init --init-template react-native-app --input dist --output dist-protected
+jso-protector --verify-manifest dist-protected/jso-manifest.json
+jso-protector --verify-manifest dist-protected/jso-manifest.json --verify-root protected-dist
+jso-protector --verify-manifest dist-protected/jso-manifest.json --audit-source-maps
+jso-protector --source-map-evidence dist-protected/jso-manifest.json --source-map-evidence-output reports/source-map-evidence.md
+jso-protector --runtime-incident-evidence reports/runtime-incidents.json --runtime-incident-evidence-output reports/runtime-incident-evidence.md
+jso-protector --verify-vm-proof dist-protected/jso-report.json --json
+jso-protector --ai-resistance-evidence dist-protected/jso-report.json --ai-resistance-evidence-output reports/ai-resistance-evidence.md
+jso-protector --config jso.config.json --parse-html
+jso-protector --config jso.config.json --honor-conditional-comments
+jso-protector --config jso.config.json --protect-marked-comments
+jso-protector --config jso.config.json --keep-header-comment --protect-object-declaration --move-nested-function
+jso-protector --config jso.config.json --formatted-output --keep-indent --line-numbers
+jso-protector --preset maximum --input dist --output dist-protected
+jso-protector --web-preset javascript-obfuscator-preset.json --dry-run --json
+jso-protector --stdin --stdout --file-name app.js < dist/app.js > dist/app.protected.js
+jso-protector --stdin --file-name app.js --output dist-protected < dist/app.js
+jso-protector --config jso.config.json --manifest dist-protected/jso-manifest.json
+jso-protector --config jso.config.json --max-output-bytes 250000 --max-growth-ratio 8
+jso-protector --config jso.config.json --option LockDomain=true --option LockDomainList=example.com
+jso-protector --config jso.config.json --include "assets/*.js" --exclude "**/legacy/**" --asset-exclude "**/*.license"
+jso-protector --config jso.config.json --reserved-name "^PublicApi$" --reserved-name "^renderWidget$"
+jso-protector dist --output dist-protected --options-preset high-obfuscation --control-flow-flattening --string-array-encoding rc4 --reserved-names "^PublicApi$"
+jso-protector --dry-run --json
+jso-protector --no-copy-assets
+jso-protector --init
+```
+
+Use `--stdin` for small custom scripts and build steps that already know which single file should be protected. Use `--stdout` to compose with other shell commands, or omit it and pass `--output` to write the result as `output/file-name`.
+
+For direct single-file migration scripts, `jso-protector src/app.js` writes `src/app-obfuscated.js` when no `--output` or config `output` is set. Folder and config-file workflows keep using the configured output folder, usually `dist-protected`.
+
+Use repeatable `--option Name=value` flags to override API options from CI without editing shared config. Values `true`, `false`, `null`, and numbers are parsed into their JSON equivalents; other values are sent as strings.
+
+Use repeatable `--include pattern` flags to replace the configured protected-file include list for one job. Use repeatable `--exclude pattern` and `--asset-exclude pattern` flags to add job-specific file and asset exclusions without removing the config defaults. Use repeatable `--reserved-name pattern` flags to override `reservedNames` for a release job.
+
+When replacing existing `javascript-obfuscator` package scripts, the CLI accepts familiar flags and maps them to hosted API options. Supported mapped compatibility flags include `--options-preset`, `--string-array`, `--string-array-encoding`, `--unicode-escape-sequence`, `--control-flow-flattening`, `--dead-code-injection`, `--dead-code-injection-threshold`, `--identifier-names-generator`, `--rename-globals`, `--rename-properties`, `--reserved-names`, `--domain-lock`, `--target`, and `--compact`. Config and Node API `domainLock` arrays map to `LockDomain` plus newline-delimited `LockDomainList`; review redirect behavior separately. Config-level compatibility fields are also accepted and covered by the shipped JSON schema. `--options-preset default`, `low-obfuscation`, `vm-default`, and `vm-low-obfuscation` map to `standard`; `medium-obfuscation` and `vm-medium-obfuscation` map to `balanced`; `high-obfuscation`, `vm-high-obfuscation`, `vm-ultra-high-obfuscation`, and `vm-anti-llm` map to `maximum`.
+
+`--seed <value>` requests a reproducible build: the same input, options, and seed produce byte-identical protected output. Omit it for the default per-build polymorphic output (each build differs, which is what you usually want in production). An integer seed is used directly; any other string folds to a stable value. It maps to the engine `Seed` option, so `--option Seed=<value>`, a config `seed` key, and `options.Seed` are equivalent. Keep seed values out of shared logs, and note that a fixed seed makes builds diffable but is not itself a security control.
+
+The CLI maps runtime-defense flags plus `--split-strings` and `--split-strings-chunk-length` directly to hosted engine options. String chunks are bounded to 1-1024 characters (default 10), with syntax-sensitive literals preserved. String-array shuffle, rotation, index representation, call indirection, wrapper type/chaining/parameter controls, and thresholds map to native controls; index shift, wrapper count, and safe object-key transformation retain documented approximation boundaries. `--numbers-to-expressions` maps approximately to native `EncodeNumbers`. Source-map, identifier-cache/dictionary, rename-mode, strict-mode, and simplify workflow fields remain review-only. `--ignore-imports` is handled directly. Review-only flags emit compatibility warnings and vendor-specific runtime semantics still need runtime validation.
+
+Specifically, it maps `--self-defending`, `--debug-protection`, `--debug-protection-interval`, `--disable-console-output`, and `--domain-lock-redirect-url` directly.
+
+Use `--version` for a quick CLI parity check in scripts. Add `--json` to print package metadata and the default hosted API endpoint.
+
+Use `--list-presets` and `--list-options` to inspect available presets and commonly used HTTP API options. Add `--list-migration-map --json` to inspect `javascript-obfuscator` option migration coverage before converting a config. The migration map includes mapped, direct, approximate, review-only, and total known option counts for migration tooling. Use `--explain-compat <option>` when one migrated option needs a human-readable answer before you edit a build script.
+
+Use `--compat-scan` before protection when you want a local source scan for public browser-global contracts and common runtime reflection hazards. It recognizes classic distributions shaped like `var Library = function (...)` plus direct `window`, `globalThis`, or `self` assignments, and returns an anchored `suggestedVariableExclusion` for each public name so `RenameGlobals` does not break script-tag consumers. It also detects `Function.prototype.toString.call(...)`, `.constructor.name`, and `.name` access that may change after obfuscation. The scan is heuristic and warning-oriented; runtime-test the protected distribution and review each suggested exclusion before release. Add `--json` for machine-readable CI output.
+
+### AI precheck 鈥?gate the obfuscation API call on AI compat-check findings
+
+Use `--ai-precheck` to fold the JSO AI `/v1/ai/compat-check` call into your existing obfuscation command. The CLI scans every resolved input file *before* the obfuscation API is called; if anything in your source would produce a broken protected build 鈥?`eval`, `Function` constructor, framework reflection traps, decorator metadata 鈥?the build aborts and your obfuscation quota is not touched.
+
+```sh
+# Single command, single round-trip. Add to any CI step you already run:
+jso-protector --config jso.config.json --ai-precheck --ai-precheck-fail-on error
+
+# JSON output for machine consumers (CI annotations, GitHub status checks):
+jso-protector --config jso.config.json --ai-precheck --json
+```
+
+Gate levels for `--ai-precheck-fail-on`:
+
+- `error` (default): build aborts on any error-severity finding.
+- `warning`: build aborts on any error or warning finding (paranoid mode).
+- `never`: print findings, never fail (advisory mode).
+
+For projects that want to run the gate stand-alone 鈥?pre-commit hooks, IDE integrations, ad-hoc audits 鈥?use the companion sub-command:
+
+```sh
+jso ai compat-scan --config jso.config.json --fail-on error
+jso ai compat-scan --config jso.config.json --max-files 50    # cap quota burn on huge repos
+```
+
+Both paths hit the same `/v1/ai/compat-check` endpoint. `--ai-precheck` just folds it into the obfuscation flow so CI doesn't need a second step. Requires a JSO API key with AI access 鈥?FreeTrial works for testing the wire format; Basic and up for production usage. See the [JSO AI quick start](https://javascriptobfuscator.com/docs/aiquickstart.aspx) for tier details.
+
+### AI usage and BYO key health
+
+Use the bundled AI CLI when an account owner or release job needs to confirm quota and BYO provider-key readiness without opening the dashboard.
+
+```sh
+jso ai usage --pretty
+# tier:               Pro
+# actions:            12 / 500   (488 remaining)
+# AI key health:      Key ready (openai) [ready]
+# next key test:      2026-06-25T00:00:00Z
+# rotation review:    2026-08-24T00:00:00Z
+```
+
+Programmatic callers get the same source-free state from the typed Node client:
+
+```js
+const { ai } = require("jso-protector");
+
+const usage = await ai.usage();
+if (usage.providerKey && usage.providerKey.status !== "ready") {
+  console.warn("AI key health:", usage.providerKey.label);
+}
+```
+
+The `AiProviderKeyHealth` shape reports provider, status label, last test, next stored-key test, rotation review, and recommended action. It does not return the provider secret or key suffix.
+
+### Pre-flight quota gate 鈥?`--estimate`
+
+Add `--estimate` to any obfuscation command to do a cost check before submitting any source. The CLI walks your input file set, hits the existing `/v1/ai/usage` endpoint to read the current month's quota, and prints a CI-friendly report. The gate has three states:
+
+- **OK** (exit 0) 鈥?quota healthy, build can proceed.
+- **WARN** (exit 0) 鈥?fewer than 5 actions remaining OR cost cap below 20%. Print, don't block.
+- **FAIL** (exit 1) 鈥?actions remaining = 0. Block the build before it consumes any more.
+
+```sh
+jso-protector --config jso.config.json --estimate
+jso-protector --config jso.config.json --estimate --json    # machine-readable
+```
+
+Network failures on `/v1/ai/usage` downgrade to WARN with a note (don't crash the build pipeline over an observability gap).
+
+When the usage endpoint includes BYO provider-key health, `--estimate` also prints the source-free AI key state: provider, status label, next 30-day stored-key test due date, 90-day rotation review date, and recommended action. The JSON output exposes the same data under `estimate.providerKey` without returning the provider secret or key suffix, so CI can alert on missing, failed, stale, or rotation-review-due AI keys before a release run depends on provider-backed assistance.
+
+### Watermarking 鈥?anti-piracy + dispute proof
+
+`--watermark <tag> --watermark-key <secret>` injects an HMAC-SHA256-signed header comment at the top of every input file. The obfuscator's `KeepComment` option preserves it verbatim through every transform (string array moves, control-flow flattening, dead code, etc.), so the marker survives intact in the protected output. Holders of the secret can verify; everyone else sees an opaque comment block.
+
+```sh
+# Stamp during build:
+jso-protector --config jso.config.json \
+    --watermark "release-2026-Q3" --watermark-key "$JSO_WATERMARK_KEY"
+
+# Verify a single file post-deploy:
+jso-protector --verify-watermark dist-protected/app.js --watermark-key "$JSO_WATERMARK_KEY"
+# OK    dist-protected/app.js: valid watermark, tag=release-2026-Q3
+
+# Bulk-scan a directory (CDN audit / forensic inventory):
+jso-protector --scan-watermarks dist-protected/ --watermark-key "$JSO_WATERMARK_KEY"
+# Scanned 42 JS file(s) under dist-protected/
+# Watermarked: 42   valid=42   invalid=0
+```
+
+Without `--watermark-key`, verifiers run in **lookup-only mode**: they print the embedded tag but skip the HMAC compare. Useful for forensic inspection of leaked artifacts where you don't (or shouldn't) ship the secret to the investigator.
+
+Wire format is identical across the Node, Python (`jso_protector.watermark`), and .NET (`JsoProtector.Watermark`) clients 鈥?an artifact stamped by any verifies under any. Reads `JSO_WATERMARK_KEY` from env when the flag isn't passed.
+
+Exit codes (`--scan-watermarks`): **0** all clean / **1** at least one invalid signature found / **2** no watermarks found at all.
+
+### Signed release attestations 鈥?SLSA-style
+
+`--sign-release <priv.pem>` produces an Ed25519-signed envelope alongside your existing `--manifest` file. The envelope covers BuildId, polymorphism fingerprint, release label, and per-file SHA-256 hashes:
+
+```sh
+# One-time: mint a keypair (writes .priv.pem 0o600, .pub.pem 0o644):
+jso-protector --genkey-release ci-signing-key
+
+# Build + sign:
+jso-protector --config jso.config.json \
+    --manifest dist-protected/build.manifest.json \
+    --sign-release ci-signing-key.priv.pem
+# -> dist-protected/build.manifest.json.sig
+
+# Verify post-deploy:
+jso-protector --verify-release dist-protected/build.manifest.json.sig \
+    --public-key ci-signing-key.pub.pem \
+    --verify-root dist-protected/
+# OK    .../build.manifest.json.sig: signature valid (BuildId=...), 42 file(s) re-hashed
+```
+
+Two-stage verification:
+
+- **Stage 1** 鈥?Ed25519 signature over canonical-JSON manifest (catches forgery + manifest tampering).
+- **Stage 2** 鈥?re-hash every referenced file on disk and compare against the embedded SHA-256 (catches post-signing tampering of the actual artifacts). Triggered when `--verify-root <dir>` is supplied.
+
+Without `--public-key`, the envelope's embedded public key is trusted (signature-only verification). With it, embedded != trusted 鈫?fail fast (defeats key-substitution attacks).
+
+Ed25519 chosen for 64-byte signatures, 32-byte keys, fast verify, no key-size choices to fumble. Node has it built-in since v12 鈥?zero new dependencies.
+
+Use `--migrate-javascript-obfuscator` to convert a common `javascript-obfuscator` JSON or trusted CommonJS config into a starter `jso.config.json`. The migration report maps familiar options where possible, lists review items for options that are not one-to-one, includes a per-config summary with source option, mapped, review-only, unmapped, and automatic coverage counts, and prints the next validate, dry-run, doctor, release-check, competitor-gap-report, and protect commands. When any review-only migration item is present, it adds a `migration-review` next command so release owners get one source-free checklist before approval. When source-map review items are present, it also adds the post-protect `source-map-evidence` next command. When identifier cache, custom dictionary, or runtime-defense review items are present, it also adds the `identifier-cache-review` or `runtime-defense-review` next command so release owners can generate focused source-free review packets immediately. CommonJS source configs execute as Node.js code, so only migrate configs from your own repository or another trusted source.
+
+Use `--list-js-confuser-migration-map --json`, `--explain-js-confuser-compat <option>`, and `--migrate-js-confuser` when migrating from JS-Confuser. The current migration path maps common preset, lock, string, identifier, minify, and control-flow options into the closest hosted API settings. Anti-debugging, integrity/self-defending, start-date, and tamper-protection locks map approximately to native runtime controls; numeric probability values become enabled/disabled switches. Countermeasure hooks and custom locks remain visible review-only items.
+
+Use `--release-check --json` as the default CI preflight before protection. It runs config validation, dry-run file planning, and doctor checks in one report without sending source code to the API unless you also pass `--check-api`. The plan includes the number of API items plus any transformed files created from marked HTML scripts or conditional regions. Add `--strict` when warnings, such as unknown option names or not-yet-created output folders, should fail the release job.
+
+Use `--parse-html` when built HTML or template files contain inline scripts that should be protected. Markup files require this explicit mode before protection; the CLI will not send a whole document to the JavaScript API path by accident. Only marked inline blocks are sent to the API:
+
+```html
+<script data-javascript-obfuscator>
+  window.releaseWidget = createWidget();
+</script>
+```
+
+Unmarked inline scripts are preserved. Marked external scripts and marked module scripts fail with a clear warning because markup mode protects inline script contents only; protect referenced files directly through the JavaScript build pipeline. When `parseHtml` is enabled, the CLI automatically adds the configured `markupExtensions` list to protected extensions. By default that includes `.html`, `.htm`, `.php`, `.phtml`, `.asp`, `.aspx`, `.jsp`, `.cshtml`, and `.vbhtml`.
+
+Use `--honor-conditional-comments` to preserve source regions marked with `javascript-obfuscator:disable` and `javascript-obfuscator:enable`. Without the flag, the CLI fails with a clear warning when markers are found so protected regions are not sent unexpectedly. With the flag, enabled regions are sent as separate API items and disabled regions are copied back verbatim. Markers must be balanced; an unmatched `disable`, unmatched `enable`, or nested disabled region fails before any source is sent.
+
+```js
+console.log("protect this");
+// javascript-obfuscator:disable
+console.log("keep this exact local code");
+// javascript-obfuscator:enable
+console.log("protect this too");
+```
+
+Use `--protect-marked-comments` when only selected sections of a file should be protected. Unmarked code is copied back verbatim, and only regions between `javascript-obfuscator:protect-begin` and `javascript-obfuscator:protect-end` are sent to the hosted API. Markers must be balanced and cannot be mixed with `disable`/`enable` markers in the same file.
+
+```js
+console.log("keep this exact local code");
+// javascript-obfuscator:protect-begin
+console.log("protect this algorithm");
+// javascript-obfuscator:protect-end
+console.log("keep this exact local code too");
+```
+
+Use `--local-only` when a teammate needs a quick reminder of which commands avoid the network: validation, dry-run planning, doctor checks, release-check reports, and competitor gap reports all run locally. The command also reports that this package is local-only as a distribution artifact, not published to npm, and should be installed from a workspace path, `file:` dependency, or internal `npm pack` tarball.
+
+### `--local`: protect without sending source
+
+`--local` protects on the build machine instead of POSTing source to the hosted API. It runs the `jso-local` executable that ships in the [Windows desktop download](https://javascriptobfuscator.com/downloads.aspx) under `cli/jso-local.exe`:
+
+```bash
+jso-protector --config jso.config.json --local
+jso-protector --config jso.config.json --local --local-exe "C:\Tools\JSObfuscator\cli\jso-local.exe"
+```
+
+The executable is found via `--local-exe`, then `JSO_LOCAL_EXE`, then the usual desktop install locations. Config equivalents are `"local": true` and `"localExe"`.
+
+State it accurately when a reviewer asks:
+
+- **Your source stays on the machine.** The request body is written to a temporary file, handed to `jso-local`, and deleted after the run.
+- **A source-free plan check still goes online.** Local Advanced is a paid capability, so the same short entitlement call the desktop app makes runs first, carrying only your credentials and a handful of plan-gated option switches. Fully disconnected operation is not available yet.
+- **Windows only**, because the executable ships in the Windows desktop archive.
+- **VM bytecode protection is refused, not silently dropped.** It runs in a server-side virtualizer; a `--local` build that requested it fails with a clear message instead of quietly shipping weaker output.
+
+Everything downstream is unchanged: the same options, manifests, evidence packets, and size budgets apply, because the local path exchanges the same request and response shapes the hosted endpoint uses.
+
+Use `--validate-config --json` to check config shape, endpoint format, credentials presence, credential storage, path settings, budget values, and local option-name references without sending source code to the API. Unknown option names are reported as warnings so teams can catch typos while still using advanced HTTP API options. Inline `apiKey`, `apiPassword`, `--api-key`, and `--api-password` values also warn; prefer `$JSO_API_KEY` and `$JSO_API_PASSWORD` environment references so dashboard credentials do not land in committed config, shell history, or process logs.
+
+Use `--print-config --json` to inspect the final resolved config after presets, config files, environment variables, and CLI overrides are merged. API credentials are redacted as `[set]` or `[missing]`.
+
+Use `--manifest file.json` or `"manifest": "file.json"` to write a release manifest after a successful protection run. The manifest includes project metadata, preset, enabled option names, processing metadata for virtual API items, protected file sizes and SHA-256 hashes, copied asset hashes, and any grouped migration `limitations` still present in the config so artifact review does not depend on one earlier CLI preflight step.
+
+Use `--verify-manifest file.json` to verify that a protected output folder or unpacked release artifact still matches the manifest hashes. By default, verification reads each entry's recorded `outputPath`. Add `--verify-root path/to/artifact` when the protected files were moved into a different folder after the manifest was written; verification then resolves each manifest `fileName` under that alternate root. Add `--audit-source-maps` in release CI to fail when protected JavaScript still contains `sourceMappingURL` comments or when copied artifacts include `.map` files.
+
+Use `--source-map-evidence file.json --source-map-evidence-output reports/source-map-evidence.md` when a release reviewer needs a source-free packet proving protected artifacts do not expose source maps. The command reuses manifest hash verification, audits `.map` files and `sourceMappingURL` comments, emits Markdown by default or JSON with `--json`, and lists artifact names/reasons without embedding source code or source-map contents. The packet now includes a Source Map Review Assistant for BYO AI or internal reviewers, with prompts for leak cleanup, manifest verification, secure debugging exceptions, bundler cleanup order, and clean reviewer handoff without sharing raw `.map` files, original source paths, source code, protected output, customer data, or secrets. Add `--verify-root path/to/artifact` when the manifest was moved before review.
+
+Use `--verify-vm-proof report.json` to verify that a saved API report proves VM protection ran for at least one function. Add `--min-vm-functions 2` or a higher number when the release intentionally marks multiple functions. The check is local and source-free: it reads the report written by `--report`, then validates `UseVMProtection`, `VMProtectionApplied`, `VMProtectionVirtualizedCount`, and `VMProtectionWarnings`.
+
+VM function markers accept `// @virtualize`, `/* @virtualize */`, and `/** @virtualize */` immediately before a supported synchronous function declaration. The server normalizes block and JSDoc markers before the VM sidecar runs, so proof failures should focus on unsupported function syntax, account eligibility, or sidecar warnings instead of comment shape.
+
+Use `--vm-proof-pack report.json --vm-proof-output reports/vm-proof-pack.md` when a security reviewer needs one source-free VM evidence packet. The Markdown output includes build identity, release label, polymorphism fingerprint, VM proof checks, review decision, warnings, compatibility guidance, hot-path/cold-path performance guidance, next actions, and a VM Proof Review Assistant for BYO AI or internal reviewers. The assistant prompts owners to resolve failed proof checks, handle VM warnings, confirm cold sensitive function scope, exclude hot paths, and attach protected-build smoke results without sending source code, protected output, VM bytecode, source maps, provider keys, customer data, or secrets. Add `--json` to write the same packet as machine-readable JSON. A passing VM proof pack can still say `ready-for-manual-review` when the release owner must confirm the selected functions are cold sensitive paths and attach smoke-test results.
+
+Use `--ai-resistance-evidence report.json --ai-resistance-evidence-output reports/ai-resistance-evidence.md` when a security reviewer or buyer asks what can be checked today for AI-aware protection. The command stays local, reads the saved API report, and emits a source-free evidence summary with a non-scoring attacker-model review matrix, review decision, claim boundaries, and a Review Assistant Packet for BYO AI or internal reviewers. The assistant prompts owners to resolve failed evidence, confirm missing review tracks, check VM/runtime/compatibility scope, and keep Resistance Score wording in the planned-methodology lane without pasting source code, protected output, source maps, provider keys, or secrets into a reviewer or AI prompt. The decision is `blocked` when required evidence fails, `ready-for-manual-review` when required checks pass but optional review tracks need confirmation, or `ready` when every current track is evidenced. It does not call an AI model and it does not claim the planned Resistance Score is live. Add `--json` to write the same packet as machine-readable JSON, and add `--require-vm-proof` to fail when the same report does not pass the VM proof checks.
+
+Use `--script-inventory-audit inventory.json --runtime-inventory-snapshot snapshot.json` when checkout owners need a source-free reconciliation between the approved payment-page script inventory and what the browser actually observed. Markdown is emitted by default; add `--json` for automation. The command fails the gate when unknown, unauthorized, missing, changed, late-injected, or required metadata-incomplete scripts need review. Missing optional `risk`, `dataAccess`, and `approvalTicket` values are reported as review-context gaps, not blocking failures. Each audit also includes a source-free Review Assistant Packet for BYO AI or internal reviewer triage, with safe-input boundaries and prompts for owner actions, data-access review, integrity drift, and approval-ticket cleanup.
+
+Use `--payment-page-headers-from-har checkout.har --payment-page-headers-output payment-page-headers.json` when checkout owners need a source-free payment-page security-header snapshot from a browser or synthetic-monitor HAR. Add `--payment-page-headers-baseline approved-headers.json` to mark each checkout page or frame as matching, changed, or missing from the approved header baseline. The JSON output includes a source-free security-header Review Assistant Packet for BYO AI or internal reviewers, with safe-input boundaries and prompts for baseline drift, CSP/reporting gaps, HSTS coverage, and frame-policy owner actions.
+
+Use `jso-protector compliance pci-dss-v4 --script-inventory-audit audit.json` to include the JSON audit summary in the PCI evidence report alongside `--script-inventory` and `--runtime-incidents`. The generated Markdown and JSON also include a source-free PCI DSS Review Assistant for BYO AI or internal reviewers, with prompts for evidence gaps, signed-release proof, script authorization, observed script drift, header change evidence, runtime incident routing, and QSA handoff boundaries. Do not paste source code, protected output, raw script rows, raw response headers, raw incident payloads, payment-card data, provider keys, customer data, or secrets into that review.
+
+Use `--max-output-bytes` / `"maxOutputBytes"` and `--max-growth-ratio` / `"maxGrowthRatio"` to fail CI when protected output exceeds your release size budget. The same budget fields work in bundle plugins.
 ## CI release tagging and crash symbolication
 
 Two CLI flags help wire `jso-protector` into a CI pipeline that has to debug production crashes later:
@@ -1360,293 +1660,3 @@ writes a source-free JSON artifact, adds a step summary and annotations, and
 fails the job when the exported packet contains active high/critical runtime
 incidents that have not started response.
 
-## Commands
-
-```bash
-jso-protector --config jso.config.json
-jso-protector --config jso.config.cjs
-jso-protector --version
-jso-protector --version --json
-jso-protector src/app.js
-jso-protector --input dist --output dist-protected
-jso-protector --list-presets --json
-jso-protector --list-options --json
-jso-protector --list-migration-map --json
-jso-protector --explain-compat self-defending --json
-jso-protector --compat-scan --json
-jso-protector --local-only --json
-jso-protector --migrate-javascript-obfuscator javascript-obfuscator.json --output jso.config.json
-jso-protector --migrate-javascript-obfuscator javascript-obfuscator.config.cjs --output jso.config.json
-jso-protector --migrate-js-confuser js-confuser.config.cjs --output jso.config.json
-jso-protector --config jso.config.json --release-check --json
-jso-protector --config jso.config.json --release-check --strict --json
-jso-protector --config jso.config.json --validate-config --json
-jso-protector --config jso.config.json --print-config --json
-jso-protector --init --init-template html-app --manifest dist-protected/jso-manifest.json
-jso-protector --init --init-template electron-app --input out --output out-protected
-jso-protector --init --init-template nextjs-app --manifest .next/static-protected/jso-manifest.json
-jso-protector --init --init-template vite-app --manifest dist-protected/jso-manifest.json
-jso-protector --init --init-template parcel-app --manifest dist-protected/jso-manifest.json
-jso-protector --init --init-template bun-app --manifest dist-protected/jso-manifest.json
-jso-protector --init --init-template browserify-app --manifest dist-protected/jso-manifest.json
-jso-protector --init --init-template webpack-app --manifest dist-protected/jso-manifest.json
-jso-protector --init --init-template rspack-app --manifest dist-protected/jso-manifest.json
-jso-protector --init --init-template turbopack-app --manifest .next/static-protected/jso-manifest.json
-jso-protector --init --init-template react-native-app --input dist --output dist-protected
-jso-protector --verify-manifest dist-protected/jso-manifest.json
-jso-protector --verify-manifest dist-protected/jso-manifest.json --verify-root protected-dist
-jso-protector --verify-manifest dist-protected/jso-manifest.json --audit-source-maps
-jso-protector --source-map-evidence dist-protected/jso-manifest.json --source-map-evidence-output reports/source-map-evidence.md
-jso-protector --runtime-incident-evidence reports/runtime-incidents.json --runtime-incident-evidence-output reports/runtime-incident-evidence.md
-jso-protector --verify-vm-proof dist-protected/jso-report.json --json
-jso-protector --ai-resistance-evidence dist-protected/jso-report.json --ai-resistance-evidence-output reports/ai-resistance-evidence.md
-jso-protector --config jso.config.json --parse-html
-jso-protector --config jso.config.json --honor-conditional-comments
-jso-protector --config jso.config.json --protect-marked-comments
-jso-protector --config jso.config.json --keep-header-comment --protect-object-declaration --move-nested-function
-jso-protector --config jso.config.json --formatted-output --keep-indent --line-numbers
-jso-protector --preset maximum --input dist --output dist-protected
-jso-protector --web-preset javascript-obfuscator-preset.json --dry-run --json
-jso-protector --stdin --stdout --file-name app.js < dist/app.js > dist/app.protected.js
-jso-protector --stdin --file-name app.js --output dist-protected < dist/app.js
-jso-protector --config jso.config.json --manifest dist-protected/jso-manifest.json
-jso-protector --config jso.config.json --max-output-bytes 250000 --max-growth-ratio 8
-jso-protector --config jso.config.json --option LockDomain=true --option LockDomainList=example.com
-jso-protector --config jso.config.json --include "assets/*.js" --exclude "**/legacy/**" --asset-exclude "**/*.license"
-jso-protector --config jso.config.json --reserved-name "^PublicApi$" --reserved-name "^renderWidget$"
-jso-protector dist --output dist-protected --options-preset high-obfuscation --control-flow-flattening --string-array-encoding rc4 --reserved-names "^PublicApi$"
-jso-protector --dry-run --json
-jso-protector --no-copy-assets
-jso-protector --init
-```
-
-Use `--stdin` for small custom scripts and build steps that already know which single file should be protected. Use `--stdout` to compose with other shell commands, or omit it and pass `--output` to write the result as `output/file-name`.
-
-For direct single-file migration scripts, `jso-protector src/app.js` writes `src/app-obfuscated.js` when no `--output` or config `output` is set. Folder and config-file workflows keep using the configured output folder, usually `dist-protected`.
-
-Use repeatable `--option Name=value` flags to override API options from CI without editing shared config. Values `true`, `false`, `null`, and numbers are parsed into their JSON equivalents; other values are sent as strings.
-
-Use repeatable `--include pattern` flags to replace the configured protected-file include list for one job. Use repeatable `--exclude pattern` and `--asset-exclude pattern` flags to add job-specific file and asset exclusions without removing the config defaults. Use repeatable `--reserved-name pattern` flags to override `reservedNames` for a release job.
-
-When replacing existing `javascript-obfuscator` package scripts, the CLI accepts familiar flags and maps them to hosted API options. Supported mapped compatibility flags include `--options-preset`, `--string-array`, `--string-array-encoding`, `--unicode-escape-sequence`, `--control-flow-flattening`, `--dead-code-injection`, `--dead-code-injection-threshold`, `--identifier-names-generator`, `--rename-globals`, `--rename-properties`, `--reserved-names`, `--domain-lock`, `--target`, and `--compact`. Config and Node API `domainLock` arrays map to `LockDomain` plus newline-delimited `LockDomainList`; review redirect behavior separately. Config-level compatibility fields are also accepted and covered by the shipped JSON schema. `--options-preset default`, `low-obfuscation`, `vm-default`, and `vm-low-obfuscation` map to `standard`; `medium-obfuscation` and `vm-medium-obfuscation` map to `balanced`; `high-obfuscation`, `vm-high-obfuscation`, `vm-ultra-high-obfuscation`, and `vm-anti-llm` map to `maximum`.
-
-`--seed <value>` requests a reproducible build: the same input, options, and seed produce byte-identical protected output. Omit it for the default per-build polymorphic output (each build differs, which is what you usually want in production). An integer seed is used directly; any other string folds to a stable value. It maps to the engine `Seed` option, so `--option Seed=<value>`, a config `seed` key, and `options.Seed` are equivalent. Keep seed values out of shared logs, and note that a fixed seed makes builds diffable but is not itself a security control.
-
-The CLI maps runtime-defense flags plus `--split-strings` and `--split-strings-chunk-length` directly to hosted engine options. String chunks are bounded to 1-1024 characters (default 10), with syntax-sensitive literals preserved. String-array shuffle, rotation, index representation, call indirection, wrapper type/chaining/parameter controls, and thresholds map to native controls; index shift, wrapper count, and safe object-key transformation retain documented approximation boundaries. `--numbers-to-expressions` maps approximately to native `EncodeNumbers`. Source-map, identifier-cache/dictionary, rename-mode, strict-mode, and simplify workflow fields remain review-only. `--ignore-imports` is handled directly. Review-only flags emit compatibility warnings and vendor-specific runtime semantics still need runtime validation.
-
-Specifically, it maps `--self-defending`, `--debug-protection`, `--debug-protection-interval`, `--disable-console-output`, and `--domain-lock-redirect-url` directly.
-
-Use `--version` for a quick CLI parity check in scripts. Add `--json` to print package metadata and the default hosted API endpoint.
-
-Use `--list-presets` and `--list-options` to inspect available presets and commonly used HTTP API options. Add `--list-migration-map --json` to inspect `javascript-obfuscator` option migration coverage before converting a config. The migration map includes mapped, direct, approximate, review-only, and total known option counts for migration tooling. Use `--explain-compat <option>` when one migrated option needs a human-readable answer before you edit a build script.
-
-Use `--compat-scan` before protection when you want a local source scan for public browser-global contracts and common runtime reflection hazards. It recognizes classic distributions shaped like `var Library = function (...)` plus direct `window`, `globalThis`, or `self` assignments, and returns an anchored `suggestedVariableExclusion` for each public name so `RenameGlobals` does not break script-tag consumers. It also detects `Function.prototype.toString.call(...)`, `.constructor.name`, and `.name` access that may change after obfuscation. The scan is heuristic and warning-oriented; runtime-test the protected distribution and review each suggested exclusion before release. Add `--json` for machine-readable CI output.
-
-### AI precheck 鈥?gate the obfuscation API call on AI compat-check findings
-
-Use `--ai-precheck` to fold the JSO AI `/v1/ai/compat-check` call into your existing obfuscation command. The CLI scans every resolved input file *before* the obfuscation API is called; if anything in your source would produce a broken protected build 鈥?`eval`, `Function` constructor, framework reflection traps, decorator metadata 鈥?the build aborts and your obfuscation quota is not touched.
-
-```sh
-# Single command, single round-trip. Add to any CI step you already run:
-jso-protector --config jso.config.json --ai-precheck --ai-precheck-fail-on error
-
-# JSON output for machine consumers (CI annotations, GitHub status checks):
-jso-protector --config jso.config.json --ai-precheck --json
-```
-
-Gate levels for `--ai-precheck-fail-on`:
-
-- `error` (default): build aborts on any error-severity finding.
-- `warning`: build aborts on any error or warning finding (paranoid mode).
-- `never`: print findings, never fail (advisory mode).
-
-For projects that want to run the gate stand-alone 鈥?pre-commit hooks, IDE integrations, ad-hoc audits 鈥?use the companion sub-command:
-
-```sh
-jso ai compat-scan --config jso.config.json --fail-on error
-jso ai compat-scan --config jso.config.json --max-files 50    # cap quota burn on huge repos
-```
-
-Both paths hit the same `/v1/ai/compat-check` endpoint. `--ai-precheck` just folds it into the obfuscation flow so CI doesn't need a second step. Requires a JSO API key with AI access 鈥?FreeTrial works for testing the wire format; Basic and up for production usage. See the [JSO AI quick start](https://javascriptobfuscator.com/docs/aiquickstart.aspx) for tier details.
-
-### AI usage and BYO key health
-
-Use the bundled AI CLI when an account owner or release job needs to confirm quota and BYO provider-key readiness without opening the dashboard.
-
-```sh
-jso ai usage --pretty
-# tier:               Pro
-# actions:            12 / 500   (488 remaining)
-# AI key health:      Key ready (openai) [ready]
-# next key test:      2026-06-25T00:00:00Z
-# rotation review:    2026-08-24T00:00:00Z
-```
-
-Programmatic callers get the same source-free state from the typed Node client:
-
-```js
-const { ai } = require("jso-protector");
-
-const usage = await ai.usage();
-if (usage.providerKey && usage.providerKey.status !== "ready") {
-  console.warn("AI key health:", usage.providerKey.label);
-}
-```
-
-The `AiProviderKeyHealth` shape reports provider, status label, last test, next stored-key test, rotation review, and recommended action. It does not return the provider secret or key suffix.
-
-### Pre-flight quota gate 鈥?`--estimate`
-
-Add `--estimate` to any obfuscation command to do a cost check before submitting any source. The CLI walks your input file set, hits the existing `/v1/ai/usage` endpoint to read the current month's quota, and prints a CI-friendly report. The gate has three states:
-
-- **OK** (exit 0) 鈥?quota healthy, build can proceed.
-- **WARN** (exit 0) 鈥?fewer than 5 actions remaining OR cost cap below 20%. Print, don't block.
-- **FAIL** (exit 1) 鈥?actions remaining = 0. Block the build before it consumes any more.
-
-```sh
-jso-protector --config jso.config.json --estimate
-jso-protector --config jso.config.json --estimate --json    # machine-readable
-```
-
-Network failures on `/v1/ai/usage` downgrade to WARN with a note (don't crash the build pipeline over an observability gap).
-
-When the usage endpoint includes BYO provider-key health, `--estimate` also prints the source-free AI key state: provider, status label, next 30-day stored-key test due date, 90-day rotation review date, and recommended action. The JSON output exposes the same data under `estimate.providerKey` without returning the provider secret or key suffix, so CI can alert on missing, failed, stale, or rotation-review-due AI keys before a release run depends on provider-backed assistance.
-
-### Watermarking 鈥?anti-piracy + dispute proof
-
-`--watermark <tag> --watermark-key <secret>` injects an HMAC-SHA256-signed header comment at the top of every input file. The obfuscator's `KeepComment` option preserves it verbatim through every transform (string array moves, control-flow flattening, dead code, etc.), so the marker survives intact in the protected output. Holders of the secret can verify; everyone else sees an opaque comment block.
-
-```sh
-# Stamp during build:
-jso-protector --config jso.config.json \
-    --watermark "release-2026-Q3" --watermark-key "$JSO_WATERMARK_KEY"
-
-# Verify a single file post-deploy:
-jso-protector --verify-watermark dist-protected/app.js --watermark-key "$JSO_WATERMARK_KEY"
-# OK    dist-protected/app.js: valid watermark, tag=release-2026-Q3
-
-# Bulk-scan a directory (CDN audit / forensic inventory):
-jso-protector --scan-watermarks dist-protected/ --watermark-key "$JSO_WATERMARK_KEY"
-# Scanned 42 JS file(s) under dist-protected/
-# Watermarked: 42   valid=42   invalid=0
-```
-
-Without `--watermark-key`, verifiers run in **lookup-only mode**: they print the embedded tag but skip the HMAC compare. Useful for forensic inspection of leaked artifacts where you don't (or shouldn't) ship the secret to the investigator.
-
-Wire format is identical across the Node, Python (`jso_protector.watermark`), and .NET (`JsoProtector.Watermark`) clients 鈥?an artifact stamped by any verifies under any. Reads `JSO_WATERMARK_KEY` from env when the flag isn't passed.
-
-Exit codes (`--scan-watermarks`): **0** all clean / **1** at least one invalid signature found / **2** no watermarks found at all.
-
-### Signed release attestations 鈥?SLSA-style
-
-`--sign-release <priv.pem>` produces an Ed25519-signed envelope alongside your existing `--manifest` file. The envelope covers BuildId, polymorphism fingerprint, release label, and per-file SHA-256 hashes:
-
-```sh
-# One-time: mint a keypair (writes .priv.pem 0o600, .pub.pem 0o644):
-jso-protector --genkey-release ci-signing-key
-
-# Build + sign:
-jso-protector --config jso.config.json \
-    --manifest dist-protected/build.manifest.json \
-    --sign-release ci-signing-key.priv.pem
-# -> dist-protected/build.manifest.json.sig
-
-# Verify post-deploy:
-jso-protector --verify-release dist-protected/build.manifest.json.sig \
-    --public-key ci-signing-key.pub.pem \
-    --verify-root dist-protected/
-# OK    .../build.manifest.json.sig: signature valid (BuildId=...), 42 file(s) re-hashed
-```
-
-Two-stage verification:
-
-- **Stage 1** 鈥?Ed25519 signature over canonical-JSON manifest (catches forgery + manifest tampering).
-- **Stage 2** 鈥?re-hash every referenced file on disk and compare against the embedded SHA-256 (catches post-signing tampering of the actual artifacts). Triggered when `--verify-root <dir>` is supplied.
-
-Without `--public-key`, the envelope's embedded public key is trusted (signature-only verification). With it, embedded != trusted 鈫?fail fast (defeats key-substitution attacks).
-
-Ed25519 chosen for 64-byte signatures, 32-byte keys, fast verify, no key-size choices to fumble. Node has it built-in since v12 鈥?zero new dependencies.
-
-Use `--migrate-javascript-obfuscator` to convert a common `javascript-obfuscator` JSON or trusted CommonJS config into a starter `jso.config.json`. The migration report maps familiar options where possible, lists review items for options that are not one-to-one, includes a per-config summary with source option, mapped, review-only, unmapped, and automatic coverage counts, and prints the next validate, dry-run, doctor, release-check, competitor-gap-report, and protect commands. When any review-only migration item is present, it adds a `migration-review` next command so release owners get one source-free checklist before approval. When source-map review items are present, it also adds the post-protect `source-map-evidence` next command. When identifier cache, custom dictionary, or runtime-defense review items are present, it also adds the `identifier-cache-review` or `runtime-defense-review` next command so release owners can generate focused source-free review packets immediately. CommonJS source configs execute as Node.js code, so only migrate configs from your own repository or another trusted source.
-
-Use `--list-js-confuser-migration-map --json`, `--explain-js-confuser-compat <option>`, and `--migrate-js-confuser` when migrating from JS-Confuser. The current migration path maps common preset, lock, string, identifier, minify, and control-flow options into the closest hosted API settings. Anti-debugging, integrity/self-defending, start-date, and tamper-protection locks map approximately to native runtime controls; numeric probability values become enabled/disabled switches. Countermeasure hooks and custom locks remain visible review-only items.
-
-Use `--release-check --json` as the default CI preflight before protection. It runs config validation, dry-run file planning, and doctor checks in one report without sending source code to the API unless you also pass `--check-api`. The plan includes the number of API items plus any transformed files created from marked HTML scripts or conditional regions. Add `--strict` when warnings, such as unknown option names or not-yet-created output folders, should fail the release job.
-
-Use `--parse-html` when built HTML or template files contain inline scripts that should be protected. Markup files require this explicit mode before protection; the CLI will not send a whole document to the JavaScript API path by accident. Only marked inline blocks are sent to the API:
-
-```html
-<script data-javascript-obfuscator>
-  window.releaseWidget = createWidget();
-</script>
-```
-
-Unmarked inline scripts are preserved. Marked external scripts and marked module scripts fail with a clear warning because markup mode protects inline script contents only; protect referenced files directly through the JavaScript build pipeline. When `parseHtml` is enabled, the CLI automatically adds the configured `markupExtensions` list to protected extensions. By default that includes `.html`, `.htm`, `.php`, `.phtml`, `.asp`, `.aspx`, `.jsp`, `.cshtml`, and `.vbhtml`.
-
-Use `--honor-conditional-comments` to preserve source regions marked with `javascript-obfuscator:disable` and `javascript-obfuscator:enable`. Without the flag, the CLI fails with a clear warning when markers are found so protected regions are not sent unexpectedly. With the flag, enabled regions are sent as separate API items and disabled regions are copied back verbatim. Markers must be balanced; an unmatched `disable`, unmatched `enable`, or nested disabled region fails before any source is sent.
-
-```js
-console.log("protect this");
-// javascript-obfuscator:disable
-console.log("keep this exact local code");
-// javascript-obfuscator:enable
-console.log("protect this too");
-```
-
-Use `--protect-marked-comments` when only selected sections of a file should be protected. Unmarked code is copied back verbatim, and only regions between `javascript-obfuscator:protect-begin` and `javascript-obfuscator:protect-end` are sent to the hosted API. Markers must be balanced and cannot be mixed with `disable`/`enable` markers in the same file.
-
-```js
-console.log("keep this exact local code");
-// javascript-obfuscator:protect-begin
-console.log("protect this algorithm");
-// javascript-obfuscator:protect-end
-console.log("keep this exact local code too");
-```
-
-Use `--local-only` when a teammate needs a quick reminder of which commands avoid the network: validation, dry-run planning, doctor checks, release-check reports, and competitor gap reports all run locally. The command also reports that this package is local-only as a distribution artifact, not published to npm, and should be installed from a workspace path, `file:` dependency, or internal `npm pack` tarball.
-
-### `--local`: protect without sending source
-
-`--local` protects on the build machine instead of POSTing source to the hosted API. It runs the `jso-local` executable that ships in the [Windows desktop download](https://javascriptobfuscator.com/downloads.aspx) under `cli/jso-local.exe`:
-
-```bash
-jso-protector --config jso.config.json --local
-jso-protector --config jso.config.json --local --local-exe "C:\Tools\JSObfuscator\cli\jso-local.exe"
-```
-
-The executable is found via `--local-exe`, then `JSO_LOCAL_EXE`, then the usual desktop install locations. Config equivalents are `"local": true` and `"localExe"`.
-
-State it accurately when a reviewer asks:
-
-- **Your source stays on the machine.** The request body is written to a temporary file, handed to `jso-local`, and deleted after the run.
-- **A source-free plan check still goes online.** Local Advanced is a paid capability, so the same short entitlement call the desktop app makes runs first, carrying only your credentials and a handful of plan-gated option switches. Fully disconnected operation is not available yet.
-- **Windows only**, because the executable ships in the Windows desktop archive.
-- **VM bytecode protection is refused, not silently dropped.** It runs in a server-side virtualizer; a `--local` build that requested it fails with a clear message instead of quietly shipping weaker output.
-
-Everything downstream is unchanged: the same options, manifests, evidence packets, and size budgets apply, because the local path exchanges the same request and response shapes the hosted endpoint uses.
-
-Use `--validate-config --json` to check config shape, endpoint format, credentials presence, credential storage, path settings, budget values, and local option-name references without sending source code to the API. Unknown option names are reported as warnings so teams can catch typos while still using advanced HTTP API options. Inline `apiKey`, `apiPassword`, `--api-key`, and `--api-password` values also warn; prefer `$JSO_API_KEY` and `$JSO_API_PASSWORD` environment references so dashboard credentials do not land in committed config, shell history, or process logs.
-
-Use `--print-config --json` to inspect the final resolved config after presets, config files, environment variables, and CLI overrides are merged. API credentials are redacted as `[set]` or `[missing]`.
-
-Use `--manifest file.json` or `"manifest": "file.json"` to write a release manifest after a successful protection run. The manifest includes project metadata, preset, enabled option names, processing metadata for virtual API items, protected file sizes and SHA-256 hashes, copied asset hashes, and any grouped migration `limitations` still present in the config so artifact review does not depend on one earlier CLI preflight step.
-
-Use `--verify-manifest file.json` to verify that a protected output folder or unpacked release artifact still matches the manifest hashes. By default, verification reads each entry's recorded `outputPath`. Add `--verify-root path/to/artifact` when the protected files were moved into a different folder after the manifest was written; verification then resolves each manifest `fileName` under that alternate root. Add `--audit-source-maps` in release CI to fail when protected JavaScript still contains `sourceMappingURL` comments or when copied artifacts include `.map` files.
-
-Use `--source-map-evidence file.json --source-map-evidence-output reports/source-map-evidence.md` when a release reviewer needs a source-free packet proving protected artifacts do not expose source maps. The command reuses manifest hash verification, audits `.map` files and `sourceMappingURL` comments, emits Markdown by default or JSON with `--json`, and lists artifact names/reasons without embedding source code or source-map contents. The packet now includes a Source Map Review Assistant for BYO AI or internal reviewers, with prompts for leak cleanup, manifest verification, secure debugging exceptions, bundler cleanup order, and clean reviewer handoff without sharing raw `.map` files, original source paths, source code, protected output, customer data, or secrets. Add `--verify-root path/to/artifact` when the manifest was moved before review.
-
-Use `--verify-vm-proof report.json` to verify that a saved API report proves VM protection ran for at least one function. Add `--min-vm-functions 2` or a higher number when the release intentionally marks multiple functions. The check is local and source-free: it reads the report written by `--report`, then validates `UseVMProtection`, `VMProtectionApplied`, `VMProtectionVirtualizedCount`, and `VMProtectionWarnings`.
-
-VM function markers accept `// @virtualize`, `/* @virtualize */`, and `/** @virtualize */` immediately before a supported synchronous function declaration. The server normalizes block and JSDoc markers before the VM sidecar runs, so proof failures should focus on unsupported function syntax, account eligibility, or sidecar warnings instead of comment shape.
-
-Use `--vm-proof-pack report.json --vm-proof-output reports/vm-proof-pack.md` when a security reviewer needs one source-free VM evidence packet. The Markdown output includes build identity, release label, polymorphism fingerprint, VM proof checks, review decision, warnings, compatibility guidance, hot-path/cold-path performance guidance, next actions, and a VM Proof Review Assistant for BYO AI or internal reviewers. The assistant prompts owners to resolve failed proof checks, handle VM warnings, confirm cold sensitive function scope, exclude hot paths, and attach protected-build smoke results without sending source code, protected output, VM bytecode, source maps, provider keys, customer data, or secrets. Add `--json` to write the same packet as machine-readable JSON. A passing VM proof pack can still say `ready-for-manual-review` when the release owner must confirm the selected functions are cold sensitive paths and attach smoke-test results.
-
-Use `--ai-resistance-evidence report.json --ai-resistance-evidence-output reports/ai-resistance-evidence.md` when a security reviewer or buyer asks what can be checked today for AI-aware protection. The command stays local, reads the saved API report, and emits a source-free evidence summary with a non-scoring attacker-model review matrix, review decision, claim boundaries, and a Review Assistant Packet for BYO AI or internal reviewers. The assistant prompts owners to resolve failed evidence, confirm missing review tracks, check VM/runtime/compatibility scope, and keep Resistance Score wording in the planned-methodology lane without pasting source code, protected output, source maps, provider keys, or secrets into a reviewer or AI prompt. The decision is `blocked` when required evidence fails, `ready-for-manual-review` when required checks pass but optional review tracks need confirmation, or `ready` when every current track is evidenced. It does not call an AI model and it does not claim the planned Resistance Score is live. Add `--json` to write the same packet as machine-readable JSON, and add `--require-vm-proof` to fail when the same report does not pass the VM proof checks.
-
-Use `--script-inventory-audit inventory.json --runtime-inventory-snapshot snapshot.json` when checkout owners need a source-free reconciliation between the approved payment-page script inventory and what the browser actually observed. Markdown is emitted by default; add `--json` for automation. The command fails the gate when unknown, unauthorized, missing, changed, late-injected, or required metadata-incomplete scripts need review. Missing optional `risk`, `dataAccess`, and `approvalTicket` values are reported as review-context gaps, not blocking failures. Each audit also includes a source-free Review Assistant Packet for BYO AI or internal reviewer triage, with safe-input boundaries and prompts for owner actions, data-access review, integrity drift, and approval-ticket cleanup.
-
-Use `--payment-page-headers-from-har checkout.har --payment-page-headers-output payment-page-headers.json` when checkout owners need a source-free payment-page security-header snapshot from a browser or synthetic-monitor HAR. Add `--payment-page-headers-baseline approved-headers.json` to mark each checkout page or frame as matching, changed, or missing from the approved header baseline. The JSON output includes a source-free security-header Review Assistant Packet for BYO AI or internal reviewers, with safe-input boundaries and prompts for baseline drift, CSP/reporting gaps, HSTS coverage, and frame-policy owner actions.
-
-Use `jso-protector compliance pci-dss-v4 --script-inventory-audit audit.json` to include the JSON audit summary in the PCI evidence report alongside `--script-inventory` and `--runtime-incidents`. The generated Markdown and JSON also include a source-free PCI DSS Review Assistant for BYO AI or internal reviewers, with prompts for evidence gaps, signed-release proof, script authorization, observed script drift, header change evidence, runtime incident routing, and QSA handoff boundaries. Do not paste source code, protected output, raw script rows, raw response headers, raw incident payloads, payment-card data, provider keys, customer data, or secrets into that review.
-
-Use `--max-output-bytes` / `"maxOutputBytes"` and `--max-growth-ratio` / `"maxGrowthRatio"` to fail CI when protected output exceeds your release size budget. The same budget fields work in bundle plugins.

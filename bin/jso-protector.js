@@ -899,6 +899,10 @@ Usage:
   jso-protector --migrate-javascript-obfuscator javascript-obfuscator.json --output jso.config.json
   jso-protector --migrate-javascript-obfuscator javascript-obfuscator.config.cjs --output jso.config.json
   jso-protector --migrate-js-confuser js-confuser.config.cjs --output jso.config.json
+  jso-protector --init
+  javascriptobfuscator login          Sign in once and save credentials for this machine
+  javascriptobfuscator logout         Remove the saved credentials
+Evidence and compliance reports (source-free; run after a protected build):
   jso-protector --ai-resistance-evidence dist-protected/jso-report.json --ai-resistance-evidence-output reports/ai-resistance-evidence.md
   jso-protector --source-map-evidence dist-protected/jso-manifest.json --source-map-evidence-output reports/source-map-evidence.md
   jso-protector --deployment-hygiene-evidence _temp/archive-hygiene.json --deployment-hygiene-output reports/deployment-hygiene.md
@@ -909,9 +913,7 @@ Usage:
   jso-protector --script-inventory-from-snapshot reports/runtime-inventory.json --script-inventory-output reports/payment-script-inventory.json
   jso-protector --payment-page-headers-from-har reports/checkout.har --payment-page-headers-baseline reports/payment-page-headers.baseline.json --payment-page-headers-output reports/payment-page-headers.json
   jso-protector --script-inventory-audit reports/payment-script-inventory.json --runtime-inventory-snapshot reports/runtime-inventory.json
-  jso-protector --init
-  javascriptobfuscator login          Sign in once and save credentials for this machine
-  javascriptobfuscator logout         Remove the saved credentials
+
 
 Options:
   --config <file>      Config file path. Supports JSON, CommonJS .cjs/.js, and ESM .mjs/.js files.
@@ -4655,6 +4657,18 @@ function apiFailureHint(details = {}) {
   // so a keyless first run was told to "check account status, plan limits,
   // credits, or subscription state" for a quota no account would fix.
   if (details.status === 429) return "";
+
+  // Same reasoning, second case: a PLAN REFUSAL from the server already names
+  // the feature, the plan that covers it, the upgrade URL, and - since
+  // 2026-09-05 - how to keep working without the option on the current plan.
+  // Appending "check account status, plan limits, credits, or subscription
+  // state" after that tells a reader who has just been told exactly what to do
+  // to go and look for something vague instead.
+  //
+  // Detected by the upgrade link rather than by the wording, because the
+  // wording varies per feature while every plan refusal built by
+  // Plans.cs carries that URL.
+  if (/premium-membership\.aspx/.test(details.message || "")) return "";
   const text = `${details.status || ""} ${details.type || ""} ${details.message || ""}`.toLowerCase();
   if (/payment|paid|plan|subscription|credit|quota|limit|expired|billing|over[- ]?limit/.test(text)) {
     return "Paid API access is enforced by the hosted API; check account status, plan limits, credits, or subscription state.";
@@ -12323,10 +12337,28 @@ async function main(argv = process.argv.slice(2)) {
   assertReady(config);
   // Say plainly that this run is unauthenticated. Someone whose credentials
   // silently stopped resolving must not think they are on their paid plan.
+  //
+  // The second line used to read "Run `javascriptobfuscator login` to use your
+  // plan", which is addressed to someone who ALREADY HAS a plan - and this
+  // message only ever prints for someone who does not. It spent the one moment
+  // we have their attention telling them nothing they could act on.
+  //
+  // A free account is worth naming precisely: the server gives a keyless run
+  // 2 requests/minute and 5/hour per IP, and a signed-in one 10/minute and
+  // 100/hour - twenty times the hourly ceiling, at no cost. Files are batched
+  // up to 20 per request, so 5/hour is about five builds an hour: fine for a
+  // look, tight for iterating.
+  //
+  // That ceiling only began binding for real on 2026-09-03. Before then the
+  // limiter keyed on the Cloudflare edge ip rather than the visitor, so a
+  // single client spread across edge nodes almost never met it.
   if (isAnonymousRun(config) && !args.json) {
     process.stderr.write(
-      "No credentials found - running on the free tier (up to 20 files, 200 KB per request, no VM protection)." + "\n" +
-      "Run `javascriptobfuscator login` to use your plan." + "\n\n");
+      "No credentials found - running anonymously on the free tier (up to 20 files, 200 KB per request, no VM protection)." + "\n" +
+      "Free-tier output carries a 7-line header comment naming this product. Paid plans do not." + "\n" +
+      "Anonymous runs are capped at 5 per hour. A free account raises that to 100 per hour:" + "\n" +
+      "  https://javascriptobfuscator.com/register.aspx?src=cli-anon" + "\n" +
+      "Already have an account? Run `javascriptobfuscator login`." + "\n\n");
   }
   if (!files.length) {
     throw new Error("No matching input files found.");

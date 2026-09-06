@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.4.12 - 2026-09-05
+
+Two things that were true of the package but said nowhere a reader would see.
+
+- **The command reference is now visible on npmjs.com.** npm stores at most
+  65,536 characters of a README; ours is 100,761 bytes, so a third of it never
+  rendered on the package page. What fell outside was the whole `Commands`
+  section - 29 KB of it, starting at 68 KB, behind 18 KB of payment and
+  compliance evidence reference. `Commands` now sits directly after Quick Start.
+  Nothing was added or removed; the sections were reordered.
+- **The free-tier header comment is disclosed before the run, not discovered
+  after it.** Free-tier output carries a seven-line comment naming the product
+  and linking the site, and nothing said so - the first anyone learned of it was
+  opening their own protected file. The anonymous notice now names it.
+  The banner itself is unchanged.
+- One correction worth stating plainly: a free ACCOUNT does not remove that
+  header. The engine adds it whenever the account level is 0, which includes a
+  registered free account; only a paid plan is clean. The notice says so rather
+  than letting the neighbouring line about hourly limits imply otherwise.
+
+## 0.4.11 - 2026-09-03
+
+Anonymous runs now say what a free account is worth.
+
+- Every anonymous run printed "Run `javascriptobfuscator login` to use your
+  plan". That sentence is addressed to someone who already has a plan, and it
+  only ever prints for someone who does not - so the one moment the CLI has a
+  new user's attention was spent on something they could not act on. It now
+  states the real numbers: anonymous runs are capped at 5 per hour, a free
+  account raises that to 100 per hour, with a link to create one.
+- The difference was never invented for this release; it has always been in the
+  server's rate limiter (2/min + 5/hour keyless, 10/min + 100/hour signed in,
+  per IP). It had simply never been said out loud.
+- Why it matters now: until 2026-09-03 the server's limiter keyed on the
+  Cloudflare edge address rather than the caller's, so a single client spread
+  across edge nodes almost never met the anonymous cap. With that fixed the cap
+  binds for the first time, and a run that exceeds it can wait up to an hour.
+  The 429 body names both ceilings too, instead of saying an account "raises
+  the limit substantially".
+
+No API, option or output changes.
+
 ## 0.4.10 - 2026-09-02
 
 Examples README pointed at the wrong version.

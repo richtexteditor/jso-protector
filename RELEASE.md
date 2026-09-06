@@ -65,6 +65,18 @@ disagree. Work in this order:
 8. **Publish**: `npm publish`. Then install from the registry into a scratch
    directory and exercise the new behaviour end to end — a green local tree
    proves the tarball, not the release.
+9. **Push the public repo.** `github.com/richtexteditor/jso-protector` is the
+   source people find from the npm page's repository link, and NOTHING in this
+   loop used to update it -- which is the whole reason it drifts. It was at
+   0.4.10 while npm served 0.4.12, and the 0.4.12 release itself widened the
+   gap by one because there was no step here to stop it.
+
+   The second name, `javascriptobfuscator-com`, is published from the same tree
+   with only `name` swapped (verified by diffing the two registry manifests:
+   `name` is the only field that differs). It has no repo of its own.
+
+   The push is an outward-facing action on a public surface, so it is a
+   deliberate step, not something to fold into `npm publish`.
 
 ## What ships in the tarball
 
