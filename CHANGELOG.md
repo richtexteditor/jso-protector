@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.13 - 2026-09-06
+
+A plan refusal no longer ends with advice that contradicts it.
+
+- When the server refuses an option your plan does not include, its message
+  already names the feature, the plan that covers it, the upgrade link and -
+  since 0.4.12 - which option to turn off to keep working on the plan you have.
+  The CLI was appending "Paid API access is enforced by the hosted API; check
+  account status, plan limits, credits, or subscription state" after all of
+  that, sending a reader who had just been told exactly what to do off to look
+  for something vague. That hint is for errors that arrive WITHOUT guidance, and
+  it already made the same exception for rate limits; plan refusals now get it
+  too.
+- Detected by the upgrade link rather than by wording, because the wording
+  varies per feature while every plan refusal carries that link. Errors that
+  genuinely arrive without guidance - an expired subscription, a bad key - still
+  get their hint.
+
 ## 0.4.12 - 2026-09-05
 
 Two things that were true of the package but said nowhere a reader would see.
