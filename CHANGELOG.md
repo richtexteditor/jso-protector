@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.14 - 2026-09-23
+
+**`--preset maximum` works.** Every run of it was refused before a single file
+was protected.
+
+- The preset turned on member renaming (`RenameMembers`) without saying which
+  members to rename. The engine refuses that combination - "Please specify
+  regexp or custom mapping for 'Protect Members'" - so `maximum`, and every
+  `javascript-obfuscator` preset this package maps onto it (`high-obfuscation`,
+  the `vm-*` presets), failed on every file. `maximum` no longer includes member
+  renaming. Everything else in it is unchanged: global renaming, member movement,
+  string encryption, control-flow flattening, dead code and compression.
+- No preset can choose member names safely. Renaming a member renames it
+  everywhere it appears, including names your code hands to the DOM, to JSON
+  or to a library, and names it returns as data. Member renaming stays
+  available when you scope it: `--rename-properties --option
+  MemberRegexp=^(yourPrivateName|other)$`.
+- Asking for member renaming without a `MemberRegexp` or `MemberMapping` (via
+  `--rename-properties`, `--option RenameMembers=true`, or a migrated
+  `renameProperties: true`) now fails on your machine, before any source is
+  uploaded, with a message that names the fix. `--validate-config` and
+  `--release-check` report it too. Previously the server refused it after the
+  upload.
+
 ## 0.4.13 - 2026-09-06
 
 A plan refusal no longer ends with advice that contradicts it.

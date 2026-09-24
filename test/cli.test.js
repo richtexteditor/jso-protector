@@ -1243,8 +1243,31 @@ test("mergeConfig accepts VM preset aliases from javascript-obfuscator configs",
   }, {});
 
   assert.equal(merged.preset, "maximum");
-  assert.equal(merged.options.RenameMembers, true);
+  // maximum no longer renames members: the engine refuses it without a MemberRegexp.
+  assert.equal(merged.options.RenameMembers, undefined);
   assert.equal(merged.options.DeepObfuscate, true);
+});
+
+test("no preset turns on member renaming the engine would refuse", () => {
+  for (const [name, options] of Object.entries(cli.PRESET_OPTIONS)) {
+    assert.equal(cli.findUnscopedMemberRename(options), null, `preset ${name} sends RenameMembers without MemberRegexp/MemberMapping`);
+  }
+});
+
+test("RenameMembers without a pattern fails before any source is sent, and names the fix", () => {
+  const config = { apiKey: "k", apiPassword: "p", projectName: "t", options: { RenameMembers: true } };
+  assert.throws(() => cli.buildRequestFromItems(config, []), /MemberRegexp or MemberMapping/);
+  assert.throws(() => cli.buildRequestFromItems({ ...config, options: { RenameMembers: "True", MemberRegexp: "  " } }, []), /--option MemberRegexp=/);
+  assert.equal(cli.buildRequestFromItems({ ...config, options: { RenameMembers: true, MemberRegexp: "^(secret)$" } }, []).RenameMembers, true);
+  assert.equal(cli.buildRequestFromItems({ ...config, options: { RenameMembers: true, MemberMapping: "a:b" } }, []).RenameMembers, true);
+  assert.equal(cli.buildRequestFromItems({ ...config, options: { RenameMembers: false } }, []).RenameMembers, false);
+});
+
+test("validate-config reports a migrated renameProperties that has no member pattern", () => {
+  const report = cli.validateProtectionConfig({ apiKey: "key", apiPassword: "pwd", input: ".", output: "protected", renameProperties: true });
+  assert.equal(report.checks.some((check) => check.name === "memberRename" && check.level === "error" && /MemberRegexp/.test(check.message)), true);
+  const maximum = cli.validateProtectionConfig({ apiKey: "key", apiPassword: "pwd", input: ".", output: "protected", preset: "maximum" });
+  assert.equal(maximum.checks.some((check) => check.name === "memberRename"), false);
 });
 
 test("mergeConfig uses javascript-obfuscator-style sibling output for direct file input", () => {
@@ -5104,7 +5127,10 @@ test("buildRequest maps config and files to HttpApi payload", () => {
   assert.equal(request.Name, "release");
   assert.equal(request.MixedServer, true);
   assert.equal(request.EncodeStrings, true);
-  assert.equal(request.ReplaceNames, undefined);
+  // `false` must TRAVEL, not be dropped: the engine reads DownlevelIteration as
+  // ON unless it receives an explicit "False", so a dropped false silently
+  // ignored what the caller asked for and still returned 200.
+  assert.equal(request.ReplaceNames, false);
   assert.equal(request.CompressionRatio, "Best");
   assert.deepEqual(request.Items, [{ FileName: "app.js", FileCode: "function hello(){}" }]);
 });

@@ -64,7 +64,10 @@ const PRESET_OPTIONS = {
     MoveStrings: true,
     ReplaceNames: true,
     RenameGlobals: true,
-    RenameMembers: true,
+    // No RenameMembers: the engine refuses it without a MemberRegexp or
+    // MemberMapping, and no pattern is safe for code a preset has never seen
+    // (it renames the member everywhere it appears -- DOM, JSON, library
+    // calls). With it here, every maximum run failed before touching a file.
     MoveMembers: true,
     SelfCompression: true,
     SelfCompressionMinSize: 0,
@@ -467,7 +470,7 @@ const OPTION_REFERENCE = [
   { name: "DeadcodeLevel", type: "enum", values: ["Low", "Medium", "High"], category: "control-flow", description: "Dead-code insertion level." },
   { name: "OptimizationMode", type: "enum", values: ["Auto", "Web", "Html5", "Game", "Mobile", "NodeJS"], category: "runtime", description: "Runtime optimization target." },
   { name: "TargetVersion", type: "enum", values: ["es5", "modern"], category: "output", description: "Output syntax target. es5 (default) down-levels ES2015+ syntax for legacy browsers; modern keeps classes, arrows, destructuring and native for-of. Do not use modern if you must support pre-ES2015 browsers." },
-  { name: "DownlevelIteration", type: "boolean", category: "output", description: "Spec-faithful ES5 for-of lowering: iterables are stepped lazily and iterator return() runs on break/throw, like TypeScript's downlevelIteration. Off by default because it adds a per-step call on arrays; no effect when TargetVersion is modern." },
+  { name: "DownlevelIteration", type: "boolean", category: "output", description: "Spec-faithful ES5 for-of lowering: iterables are stepped lazily and iterator return() runs on break/throw, like TypeScript's downlevelIteration. ON by default for correctness; pass False to restore legacy eager iteration, which drains an iterable before the loop body runs. No effect when TargetVersion is modern." },
   { name: "WriteFormats", type: "boolean", category: "formatting", description: "Write formatted output for debugging." },
   { name: "WriteFormats_KeepIndent", type: "boolean", category: "formatting", description: "Keep indentation when formatted output is enabled." },
   { name: "WriteFormats_LineNumbers", type: "boolean", category: "formatting", description: "Add line numbers when formatted output is enabled." },
@@ -4456,7 +4459,20 @@ function hasHtmlProtectionMarkers(filePath) {
   return hasMarkedHtmlScriptAttributes(fs.readFileSync(filePath, "utf8"));
 }
 
+// The engine refuses RenameMembers without a pattern saying WHICH members to
+// rename ("Please specify regexp or custom mapping for 'Protect Members'"),
+// and the server returns that as an ordinary option error it never logs. Say
+// it here, before any source is uploaded, with the fix in the message.
+function findUnscopedMemberRename(options = {}) {
+  const on = options.RenameMembers === true || /^true$/i.test(String(options.RenameMembers));
+  if (!on) return null;
+  const scoped = ["MemberRegexp", "MemberMapping"].some((name) => String(options[name] || "").trim() !== "");
+  return scoped ? null : "RenameMembers needs MemberRegexp or MemberMapping to say which members to rename. Add --option MemberRegexp=^(myPrivateName|otherName)$ (anchor it to your own member names), or turn it off with --option RenameMembers=false.";
+}
+
 function buildRequestFromItems(config, items) {
+  const unscoped = findUnscopedMemberRename(config.options);
+  if (unscoped) throw new Error(unscoped);
   const project = {
     APIKey: config.apiKey,
     APIPwd: config.apiPassword,
@@ -4473,7 +4489,14 @@ function buildRequestFromItems(config, items) {
   }
 
   for (const [key, value] of Object.entries(config.options)) {
-    if (value !== undefined && value !== null && value !== false) {
+    // `false` is TRANSMITTED, not dropped. Every option used to default off, so
+    // omitting a false was equivalent to sending it -- that stopped being true
+    // when DownlevelIteration became ON by default: the engine reads it as
+    // enabled unless it receives an explicit "False", so the old filter made
+    // `--option DownlevelIteration=False` a silent no-op that returned 200 and
+    // quietly ignored what the caller asked for. For every option that defaults
+    // off, sending false is identical to omitting it.
+    if (value !== undefined && value !== null) {
       project[key] = value;
     }
   }
@@ -7182,6 +7205,8 @@ function validateProtectionConfig(config, args = {}) {
   addValidationCheck(checks, "apiPassword", resolved.apiPassword ? "ok" : "error", resolved.apiPassword ? "API password is present." : "Missing API password. Run `javascriptobfuscator login` to sign in and save credentials, or copy it from https://javascriptobfuscator.com/dashboard/APIKeys.aspx?src=cli-nopwd and set JSO_API_PASSWORD.");
   addCredentialStorageValidation(checks, config, args);
   addValidationCheck(checks, "preset", "ok", `Preset: ${resolved.preset}`);
+  const unscopedMemberRename = findUnscopedMemberRename(resolved.options);
+  if (unscopedMemberRename) addValidationCheck(checks, "memberRename", "error", unscopedMemberRename);
   addValidationCheck(checks, "paths", resolved.input && resolved.output ? "ok" : "error", resolved.input && resolved.output ? "Input and output paths are configured." : "Input and output paths must be configured.");
 
   if (resolved.input && !fs.existsSync(resolved.input)) {
@@ -12755,6 +12780,7 @@ module.exports = {
   DEFAULT_ENDPOINT,
   OPTION_REFERENCE,
   PRESET_OPTIONS,
+  findUnscopedMemberRename,
   buildMigrationMapSummary,
   buildMigrationNextCommands,
   buildMigrationReportSummary,

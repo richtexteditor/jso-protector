@@ -66,7 +66,8 @@ and missing parity against common JavaScript obfuscators.
 - **Evidence you can hand to a reviewer.** `--ai-resistance-evidence`,
   `--source-map-evidence`, `--vm-proof-pack`, `--deployment-hygiene-evidence`,
   and `--runtime-incident-evidence` turn a build into a written report.
-- **Presets instead of forty switches.** `--preset standard|balanced|maximum`,
+- **Presets instead of forty switches.** `--preset free` runs with no account;
+  `standard|balanced|maximum` use paid features and need a paid plan,
   or import a preset exported from the online tool with `--web-preset`.
 - **Different profiles in one build.** `namedSets` maps file globs to their own
   preset and options, so a checkout flow can ship maximum protection while
@@ -169,7 +170,7 @@ jso-protector --config jso.config.json --honor-conditional-comments
 jso-protector --config jso.config.json --protect-marked-comments
 jso-protector --config jso.config.json --keep-header-comment --protect-object-declaration --move-nested-function
 jso-protector --config jso.config.json --formatted-output --keep-indent --line-numbers
-jso-protector --preset maximum --input dist --output dist-protected
+jso-protector --preset free --input dist --output dist-protected
 jso-protector --web-preset javascript-obfuscator-preset.json --dry-run --json
 jso-protector --stdin --stdout --file-name app.js < dist/app.js > dist/app.protected.js
 jso-protector --stdin --file-name app.js --output dist-protected < dist/app.js
@@ -987,7 +988,7 @@ Use `preset` to start from a repeatable protection profile:
 
 - `standard`: core string encoding, string movement, name replacement, and compression.
 - `balanced`: standard plus short local names, deep obfuscation, code transposition, string encryption, and flat transform.
-- `maximum`: balanced plus member/global renaming, member movement, and low dead-code insertion.
+- `maximum`: balanced plus global renaming, member movement, and low dead-code insertion. No preset renames members; scope that yourself with `--rename-properties --option MemberRegexp=^(yourPrivateName)$`.
 
 Override or extend any preset with `options`. The option names are the same names sent to `HttpApi.ashx`, such as `EncodeStrings`, `DeepObfuscate`, `ReorderCode`, `FlatTransform`, `LockDomain`, and `LockDate`.
 
