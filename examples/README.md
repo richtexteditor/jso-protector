@@ -34,19 +34,18 @@ These examples show the common release patterns:
   `matchesBaseline` uses `match`, `mismatch`, or `missing` so reviewers can
   see whether a checkout page or frame changed from the approved baseline.
 
-Install the published package before running examples. The package is now
-published as `javascriptobfuscator-com`; `jso-protector` is the former name and
-is deprecated but still updated:
+Install the canonical package in a new project. The repository version and
+the npm package below have separate release histories.
 
 ```bash
-npm install --save-dev javascriptobfuscator-com@0.4.13
+npm install --save-dev javascriptobfuscator-com@0.5.1
 ```
 
 Repository contributors can instead use the existing `file:../..` development
 dependency in the self-contained example projects. Customer projects should use
 the pinned registry version above.
 
-All examples expect API credentials in environment variables:
+For hosted examples that require a paid plan, configure credentials in your environment. Keep them out of source control.
 
 ```bash
 set JSO_API_KEY=base64-api-key-from-dashboard
