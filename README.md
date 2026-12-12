@@ -1,56 +1,86 @@
-# JavaScript Obfuscator
+# JavaScriptObfuscator.com CLI and build plugins
 
-[![npm version](https://img.shields.io/npm/v/javascriptobfuscator-com.svg)](https://www.npmjs.com/package/javascriptobfuscator-com)
-[![tests](https://github.com/richtexteditor/jso-protector/actions/workflows/test.yml/badge.svg)](https://github.com/richtexteditor/jso-protector/actions/workflows/test.yml)
-[![node](https://img.shields.io/node/v/javascriptobfuscator-com.svg)](https://www.npmjs.com/package/javascriptobfuscator-com)
+Install **`javascriptobfuscator-com`** for new projects. This is the CLI for
+[JavaScriptObfuscator.com](https://javascriptobfuscator.com/). It is independent
+of the open-source `javascript-obfuscator` package and obfuscator.io.
 
-Obfuscate and protect JavaScript as part of your build: a dependency-free CLI,
-Node API, and plugins for webpack, Vite, Rollup, esbuild, Next.js, Metro, and
-the rest of the toolchain.
+## Try a local build
 
-> **Two package names, one build.** Install **`javascriptobfuscator-com`** - that
-> is the canonical name. `jso-protector` is the original name and publishes the
-> same code, so existing installs keep working. Whichever you install, the CLI is
-> on your PATH as both `javascriptobfuscator` and `jso-protector`.
->
-> The bare name `javascriptobfuscator` is not available on npm: the registry
-> refuses it as too similar to an existing package, so `npx javascriptobfuscator`
-> only works once the package is installed in the project. Use
-> `npx javascriptobfuscator-com` for a one-off run with nothing installed.
+In a clean project with a plain JavaScript file in `dist/`, run
 
 ```bash
 npm install --save-dev javascriptobfuscator-com
-npx javascriptobfuscator --input dist --output dist-protected
+npx javascriptobfuscator --engine local --preset free --input dist --output dist-protected
 ```
 
-**No account needed to try it.** With no credentials configured the run uses the
-free tier - up to 20 files and 200 KB per request, rate limited, no VM
-protection - and tells you so. `npx javascriptobfuscator login` switches to your
-plan when you need more.
+Run your tests against `dist-protected/`. Keep your original build for comparison.
+The free local engine renames local identifiers and encodes strings. It has no
+service size cap. Explicit local mode rejects unsupported options. **Use this
+mode when source must stay on the build machine.** Automatic mode can send
+source to the hosted service, including when the local parser cannot read a file.
 
-That protects every JavaScript file in `dist/` and writes the result to
-`dist-protected/`. Nothing else in your build has to change.
+### Which package do I have?
 
-## What you need
+Both packages install the commands `javascriptobfuscator` and `jso-protector`.
+Install only one per project and check it with `npx javascriptobfuscator --version`.
 
-Nothing, to start. A run with no credentials goes to the free tier.
+| Package verified December 12, 2026 | Processing |
+| --- | --- |
+| `javascriptobfuscator-com@0.5.1` | Includes the free local engine above. Use `--engine hosted` to request hosted processing. |
+| `jso-protector@0.4.16` | Legacy client. The default protection command uploads selected source. Use `--dry-run` to preview the file list. The free engine command above requires the canonical package. |
 
-Beyond it - more than 20 files or 200 KB in one request, compression, renaming,
-control-flow flattening, VM protection - you need a key and password from your
-[javascriptobfuscator.com](https://javascriptobfuscator.com/) dashboard. Run
-`npx javascriptobfuscator login` to sign in once and store them, or pass
-`--api-key` / `--api-password`, or set `JSO_API_KEY` and `JSO_API_PASSWORD`.
-Run `npx javascriptobfuscator --doctor` to check credentials, paths, and file
-matching before you wire it into CI.
+The repository uses the legacy name and has its own version history. For
+Node imports use the package name you installed. Examples with `jso-protector`
+as a command work after either install when the requested option is supported.
 
-## Already using another obfuscator?
+### Choose where processing happens
 
-Bring your configuration with you rather than rewriting it:
+- **Windows desktop** runs basic ES5 files offline in Local Standard. Local
+  Advanced checks plan eligibility online and processes modern JS, JSX and
+  embedded JavaScript in HTML and server templates on the device. Test a
+  rendered page to check that template expressions and public names survive.
+  See [what leaves your machine](https://javascriptobfuscator.com/what-leaves-your-machine.aspx).
+- **Hosted processing** sends selected code to the service. Hosted Free allows
+  up to 20 files and 200 KB combined per request and is rate limited. For
+  a hosted build in CI, store `JSO_API_KEY` and `JSO_API_PASSWORD` as secrets.
+- [Paid plans](https://javascriptobfuscator.com/premium-membership.aspx)
+  started at $29/month on December 11, 2026. String encryption required
+  Enterprise ($99/month). Free string encoding is a different feature.
+  Check [VM beta access](https://javascriptobfuscator.com/docs/vmprotection.aspx)
+  before relying on hosted bytecode protection.
+
+### Get help
+
+[Report a CLI issue](https://github.com/richtexteditor/jso-protector/issues)
+with the installed package and version, Node version, OS, selected engine,
+a synthetic reproduction and expected versus observed output. Omit passwords,
+API keys, private code and raw build reports. For account or security concerns contact
+support@javascriptobfuscator.com. Follow the [processing notes](https://github.com/richtexteditor/jso-protector/blob/main/SECURITY.md)
+before sharing diagnostic information.
+
+## Migrate an existing configuration
+
+Start in a clean directory with your build in `dist/`. For example, save
+`{"compact":true,"stringArray":true,"reservedNames":["sum"]}` in
+`javascript-obfuscator.json` and run
 
 ```bash
 npx jso-protector --migrate-javascript-obfuscator javascript-obfuscator.json --output jso.config.json
-npx jso-protector --migrate-js-confuser js-confuser.config.cjs --output jso.config.json
+npx jso-protector --dry-run
 ```
+
+For JS-Confuser, use `npx jso-protector --migrate-js-confuser js-confuser.json --output confuser.config.json`.
+Review approximate mappings and unmatched options before building. The dry run
+lists files. It does not establish behavior or plan eligibility.
+
+With the canonical 0.5.1 install, change the generated `$schema` path from
+`./node_modules/jso-protector/jso.config.schema.json` to
+`./node_modules/javascriptobfuscator-com/jso.config.schema.json`.
+The generated Balanced configuration expects hosted credentials.
+Set them before running `npx jso-protector --validate-config`. A missing
+credential error can occur even when the configuration shape is valid.
+Compare your public API and application tests before replacing your old build.
+See the [migration guide](https://javascriptobfuscator.com/docs/npmmigration.aspx).
 
 `--list-migration-map` prints how each option maps, `--explain-compat <option>`
 explains a single one, and `--competitor-gap-report` prints covered, partial,
@@ -72,20 +102,6 @@ and missing parity against common JavaScript obfuscators.
 - **Different profiles in one build.** `namedSets` maps file globs to their own
   preset and options, so a checkout flow can ship maximum protection while
   marketing pages stay on standard.
-- **Nothing else comes with it.** Zero dependencies. Measured against
-  `javascript-obfuscator` 5.6.0 on a cold install, same machine, same day
-  (2026-09-01):
-
-  | | jso-protector | javascript-obfuscator |
-  |---|---|---|
-  | dependencies | **0** | 23 |
-  | `node_modules` directories | **3** | 120 |
-  | cold install | **1s** | 9s |
-  | on disk | **2 MB** | 56 MB |
-
-  Re-run it yourself; the numbers are the point, not the adjective. A tool you
-  add to a build to reduce risk should not widen the dependency surface it runs
-  in.
 
 Full option reference: [Docs / npm CLI](https://javascriptobfuscator.com/docs/npmcli.aspx)
 and [Docs / npm options](https://javascriptobfuscator.com/docs/npmoptions.aspx).
@@ -93,7 +109,7 @@ and [Docs / npm options](https://javascriptobfuscator.com/docs/npmoptions.aspx).
 ## Quick Start
 
 ```bash
-npm install --save-dev jso-protector
+npm install --save-dev javascriptobfuscator-com
 npx jso-protector --init
 ```
 
@@ -386,7 +402,7 @@ State it accurately when a reviewer asks:
 - **Your source stays on the machine.** The request body is written to a temporary file, handed to `jso-local`, and deleted after the run.
 - **A source-free plan check still goes online.** Local Advanced is a paid capability, so the same short entitlement call the desktop app makes runs first, carrying only your credentials and a handful of plan-gated option switches. Fully disconnected operation is not available yet.
 - **Windows only**, because the executable ships in the Windows desktop archive.
-- **VM bytecode protection is refused, not silently dropped.** It runs in a server-side virtualizer; a `--local` build that requested it fails with a clear message instead of quietly shipping weaker output.
+- **VM beta bytecode protection is refused, not silently dropped.** It runs in a server-side virtualizer; a `--local` build that requested it fails with a clear message instead of quietly shipping weaker output.
 
 Everything downstream is unchanged: the same options, manifests, evidence packets, and size budgets apply, because the local path exchanges the same request and response shapes the hosted endpoint uses.
 
@@ -400,13 +416,13 @@ Use `--verify-manifest file.json` to verify that a protected output folder or un
 
 Use `--source-map-evidence file.json --source-map-evidence-output reports/source-map-evidence.md` when a release reviewer needs a source-free packet proving protected artifacts do not expose source maps. The command reuses manifest hash verification, audits `.map` files and `sourceMappingURL` comments, emits Markdown by default or JSON with `--json`, and lists artifact names/reasons without embedding source code or source-map contents. The packet now includes a Source Map Review Assistant for BYO AI or internal reviewers, with prompts for leak cleanup, manifest verification, secure debugging exceptions, bundler cleanup order, and clean reviewer handoff without sharing raw `.map` files, original source paths, source code, protected output, customer data, or secrets. Add `--verify-root path/to/artifact` when the manifest was moved before review.
 
-Use `--verify-vm-proof report.json` to verify that a saved API report proves VM protection ran for at least one function. Add `--min-vm-functions 2` or a higher number when the release intentionally marks multiple functions. The check is local and source-free: it reads the report written by `--report`, then validates `UseVMProtection`, `VMProtectionApplied`, `VMProtectionVirtualizedCount`, and `VMProtectionWarnings`.
+Use `--verify-vm-proof report.json` to verify that a saved API report proves VM beta protection ran for at least one function. Add `--min-vm-functions 2` or a higher number when the release intentionally marks multiple functions. The check is local and source-free: it reads the report written by `--report`, then validates `UseVMProtection`, `VMProtectionApplied`, `VMProtectionVirtualizedCount`, and `VMProtectionWarnings`.
 
-VM function markers accept `// @virtualize`, `/* @virtualize */`, and `/** @virtualize */` immediately before a supported synchronous function declaration. The server normalizes block and JSDoc markers before the VM sidecar runs, so proof failures should focus on unsupported function syntax, account eligibility, or sidecar warnings instead of comment shape.
+VM beta function markers accept `// @virtualize`, `/* @virtualize */`, and `/** @virtualize */` immediately before a supported synchronous function declaration. The server normalizes block and JSDoc markers before the VM beta sidecar runs, so proof failures should focus on unsupported function syntax, account eligibility, or sidecar warnings instead of comment shape.
 
-Use `--vm-proof-pack report.json --vm-proof-output reports/vm-proof-pack.md` when a security reviewer needs one source-free VM evidence packet. The Markdown output includes build identity, release label, polymorphism fingerprint, VM proof checks, review decision, warnings, compatibility guidance, hot-path/cold-path performance guidance, next actions, and a VM Proof Review Assistant for BYO AI or internal reviewers. The assistant prompts owners to resolve failed proof checks, handle VM warnings, confirm cold sensitive function scope, exclude hot paths, and attach protected-build smoke results without sending source code, protected output, VM bytecode, source maps, provider keys, customer data, or secrets. Add `--json` to write the same packet as machine-readable JSON. A passing VM proof pack can still say `ready-for-manual-review` when the release owner must confirm the selected functions are cold sensitive paths and attach smoke-test results.
+Use `--vm-proof-pack report.json --vm-proof-output reports/vm-proof-pack.md` when a security reviewer needs one source-free VM beta evidence packet. The Markdown output includes build identity, release label, polymorphism fingerprint, VM beta proof checks, review decision, warnings, compatibility guidance, hot-path/cold-path performance guidance, next actions, and a VM beta Proof Review Assistant for BYO AI or internal reviewers. The assistant prompts owners to resolve failed proof checks, handle VM beta warnings, confirm cold sensitive function scope, exclude hot paths, and attach protected-build smoke results without sending source code, protected output, VM beta bytecode, source maps, provider keys, customer data, or secrets. Add `--json` to write the same packet as machine-readable JSON. A passing VM beta proof pack can still say `ready-for-manual-review` when the release owner must confirm the selected functions are cold sensitive paths and attach smoke-test results.
 
-Use `--ai-resistance-evidence report.json --ai-resistance-evidence-output reports/ai-resistance-evidence.md` when a security reviewer or buyer asks what can be checked today for AI-aware protection. The command stays local, reads the saved API report, and emits a source-free evidence summary with a non-scoring attacker-model review matrix, review decision, claim boundaries, and a Review Assistant Packet for BYO AI or internal reviewers. The assistant prompts owners to resolve failed evidence, confirm missing review tracks, check VM/runtime/compatibility scope, and keep Resistance Score wording in the planned-methodology lane without pasting source code, protected output, source maps, provider keys, or secrets into a reviewer or AI prompt. The decision is `blocked` when required evidence fails, `ready-for-manual-review` when required checks pass but optional review tracks need confirmation, or `ready` when every current track is evidenced. It does not call an AI model and it does not claim the planned Resistance Score is live. Add `--json` to write the same packet as machine-readable JSON, and add `--require-vm-proof` to fail when the same report does not pass the VM proof checks.
+Use `--ai-resistance-evidence report.json --ai-resistance-evidence-output reports/ai-resistance-evidence.md` when a security reviewer or buyer asks what can be checked today for AI-aware protection. The command stays local, reads the saved API report, and emits a source-free evidence summary with a non-scoring attacker-model review matrix, review decision, claim boundaries, and a Review Assistant Packet for BYO AI or internal reviewers. The assistant prompts owners to resolve failed evidence, confirm missing review tracks, check VM beta/runtime/compatibility scope, and keep Resistance Score wording in the planned-methodology lane without pasting source code, protected output, source maps, provider keys, or secrets into a reviewer or AI prompt. The decision is `blocked` when required evidence fails, `ready-for-manual-review` when required checks pass but optional review tracks need confirmation, or `ready` when every current track is evidenced. It does not call an AI model and it does not claim the planned Resistance Score is live. Add `--json` to write the same packet as machine-readable JSON, and add `--require-vm-proof` to fail when the same report does not pass the VM beta proof checks.
 
 Use `--script-inventory-audit inventory.json --runtime-inventory-snapshot snapshot.json` when checkout owners need a source-free reconciliation between the approved payment-page script inventory and what the browser actually observed. Markdown is emitted by default; add `--json` for automation. The command fails the gate when unknown, unauthorized, missing, changed, late-injected, or required metadata-incomplete scripts need review. Missing optional `risk`, `dataAccess`, and `approvalTicket` values are reported as review-context gaps, not blocking failures. Each audit also includes a source-free Review Assistant Packet for BYO AI or internal reviewer triage, with safe-input boundaries and prompts for owner actions, data-access review, integrity drift, and approval-ticket cleanup.
 
@@ -439,8 +455,8 @@ Two CLI flags help wire `jso-protector` into a CI pipeline that has to debug pro
   npx jso-symbolicate --map dist-protected/jso-report.json --event sentry --event-file sentry-event.json > sentry-event.demangled.json
   ```
 
-  Upload `dist-protected/jso-report.json` as a build artifact alongside the protected JS so the demangling map is available wherever crash triage happens. For VM beta reviews, `--verify-vm-proof` checks that the source-free report shows `UseVMProtection`, `VMProtectionApplied`, a non-zero virtualized function count, and no unresolved VM warnings. `--vm-proof-pack` turns the same report into a Markdown or JSON reviewer packet with build identity, release label, polymorphism fingerprint, VM pass/fail checklist, review decision, warnings, hot-path/cold-path guidance, recommendations, and a VM Proof Review Assistant for BYO AI or internal reviewers.
-  For AI-resistance reviews, `--ai-resistance-evidence` turns the same source-free report into a current evidence checklist: build identity, strong protection options, optional VM proof, runtime-defense evidence, compatibility evidence, a non-scoring attacker-model review matrix, review decision, claim boundaries, a Review Assistant Packet for BYO AI or internal reviewers, and a clear `scoreStatus` that says the Resistance Score is still planned. Add `--ai-resistance-evidence-output reports/ai-resistance-evidence.md` for a reviewer artifact, `--json` for machine-readable evidence, and `--require-vm-proof` when VM-backed evidence must be a hard CI gate.
+  Upload `dist-protected/jso-report.json` as a build artifact alongside the protected JS so the demangling map is available wherever crash triage happens. For VM beta reviews, `--verify-vm-proof` checks that the source-free report shows `UseVMProtection`, `VMProtectionApplied`, a non-zero virtualized function count, and no unresolved VM beta warnings. `--vm-proof-pack` turns the same report into a Markdown or JSON reviewer packet with build identity, release label, polymorphism fingerprint, VM beta pass/fail checklist, review decision, warnings, hot-path/cold-path guidance, recommendations, and a VM beta Proof Review Assistant for BYO AI or internal reviewers.
+  For AI-resistance reviews, `--ai-resistance-evidence` turns the same source-free report into a current evidence checklist: build identity, strong protection options, optional VM beta proof, runtime-defense evidence, compatibility evidence, a non-scoring attacker-model review matrix, review decision, claim boundaries, a Review Assistant Packet for BYO AI or internal reviewers, and a clear `scoreStatus` that says the Resistance Score is still planned. Add `--ai-resistance-evidence-output reports/ai-resistance-evidence.md` for a reviewer artifact, `--json` for machine-readable evidence, and `--require-vm-proof` when VM beta evidence must be a hard CI gate.
 
 The GitHub Action that ships in this repository (`ci/github-actions.yml`, and
 the `jso-github-action` package) wraps the saved-report workflow too: `report-path`, `vm-proof-pack-report`,
@@ -941,7 +957,7 @@ The Browserify, esbuild, Vite, Rollup, Webpack, Webpack loader, Gulp, and Grunt 
 }
 ```
 
-The package includes `jso.config.schema.json` for editor autocomplete and validation. Generated configs point to `./node_modules/jso-protector/jso.config.schema.json`; the in-package example points to `./jso.config.schema.json`.
+The package includes `jso.config.schema.json` for editor autocomplete and validation. Use the installed package name in the schema path. The in-package example points to `./jso.config.schema.json`.
 
 For common product features that otherwise require raw HTTP API option names, the config also supports convenience aliases such as `keepHeaderComment`, `protectObjectDeclaration`, `moveNestedFunction`, `formattedOutput`, `keepIndent`, `lineNumbers`, `lockDomainSubdomains`, `lockDomainMessage`, `lockDate`, `lockDateValue`, and `lockDateMessage`. Runtime-defense aliases include `selfDefendingIntervalSeconds`, `selfHealing`, `selfHealingMaxAttempts`, `antiMonkeyPatching`, `antiMonkeyPatchingCleanRealm`, `antiMonkeyPatchingIncludeGlobals`, `antiMonkeyPatchingExcludeGlobals`, `runtimeDefenseAction`, `runtimeDefenseCallback`, and `runtimeDefenseRedirectUrl`. These map to the corresponding `options.*` values before explicit `options` overrides are applied. The CLI also exposes `--self-defending-interval-seconds`, `--self-healing`, `--self-healing-max-attempts`, `--anti-monkey-patching`, `--anti-monkey-patching-clean-realm`, `--runtime-defense-action`, `--runtime-defense-callback`, and `--runtime-defense-redirect-url`. Keep bearer beacon tokens in environment-backed configuration or raw options rather than command-line history. Self-defending intervals accept 1 through 86,400 seconds and use the protected page scheduler. Self-defending, self-healing, and anti-monkey-patching wrappers use JavaScript dynamic evaluation (`eval` and/or the `Function` constructor), so deployed CSP must permit it (commonly `script-src 'unsafe-eval'`); leave them disabled where that CSP relaxation is unacceptable.
 
@@ -987,7 +1003,7 @@ The CLI reads `JSO_API_KEY`, `JSO_API_PASSWORD`, and `JSO_ENDPOINT` by default. 
 Use `preset` to start from a repeatable protection profile:
 
 - `standard`: core string encoding, string movement, name replacement, and compression.
-- `balanced`: standard plus short local names, deep obfuscation, code transposition, string encryption, and flat transform.
+- `balanced`: standard plus short local names, deep obfuscation, code transposition, string encryption (Enterprise at $99/month as of December 11, 2026), and flat transform.
 - `maximum`: balanced plus global renaming, member movement, and low dead-code insertion. No preset renames members; scope that yourself with `--rename-properties --option MemberRegexp=^(yourPrivateName)$`.
 
 Override or extend any preset with `options`. The option names are the same names sent to `HttpApi.ashx`, such as `EncodeStrings`, `DeepObfuscate`, `ReorderCode`, `FlatTransform`, `LockDomain`, and `LockDate`.
@@ -1251,15 +1267,15 @@ jobs:
 
 ## Working from a local checkout
 
-Published releases install from the registry with
-`npm install --save-dev jso-protector`. The paths below are for building the
+New projects install from the registry with
+`npm install --save-dev javascriptobfuscator-com`. The paths below are for building the
 package from a checkout of this repository — internal testing, a release
 candidate, or an air-gapped install.
 
 Install the workspace copy directly:
 
 ```bash
-npm install --save-dev ./packages/jso-protector
+npm install --save-dev ./jso-protector
 ```
 
 Or pin it from another app in the same workspace:
@@ -1267,7 +1283,7 @@ Or pin it from another app in the same workspace:
 ```json
 {
   "devDependencies": {
-    "jso-protector": "file:../packages/jso-protector"
+    "jso-protector": "file:../jso-protector"
   }
 }
 ```
@@ -1302,23 +1318,11 @@ go out on an unverified tree.
 
 ## Payment and API Access
 
-This package is a client. It drives the hosted API by default, or the bundled `jso-local` protector with `--local`. Protection itself, billing and every plan limit live on the server, never in this package.
-
-A request with no credentials is served on the **free tier**: up to 20 files and 200 KB per request, rate limited per IP, no VM protection. Everything above that is a paid plan, enforced server-side.
-
-Payment and account enforcement stay on `javascriptobfuscator.com`:
-
-1. The user buys a plan or credits on the JavaScript Obfuscator website.
-2. The dashboard provides `JSO_API_KEY` and `JSO_API_PASSWORD`.
-3. By default the local npm CLI sends selected JavaScript to the configured HTTPS API endpoint.
-4. The hosted API validates the account, plan, limits, and credentials before returning protected code.
-
-With `--local` the source body stays on the build machine and step 3 does not
-happen, but entitlement is still enforced server-side: the run makes a
-source-free plan/option check before protecting. Either way, billing and plan
-limits live on the server, never in this package.
-
-Keep billing, entitlement checks, plan limits, and API secrets on the server side. The local npm package should only read credentials from environment variables or config and call the API.
+The hosted service checks the account, selected options and quota. The free
+local engine in `javascriptobfuscator-com` works without credentials. The
+Windows `--local` integration uses a separate executable and checks eligibility
+online. See [processing modes](https://javascriptobfuscator.com/what-leaves-your-machine.aspx)
+before choosing an engine for a private build.
 
 If the hosted API rejects a request, the CLI reports dashboard credential hints for authentication failures and account/plan/credit guidance for entitlement failures. API keys and passwords are redacted from error messages before they reach terminal logs.
 
