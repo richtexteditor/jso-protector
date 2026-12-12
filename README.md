@@ -1278,12 +1278,12 @@ Install the workspace copy directly:
 npm install --save-dev ./jso-protector
 ```
 
-Or pin it from another app in the same workspace:
+For a monorepo with the checkout under `packages/jso-protector`, pin it from a sibling app:
 
 ```json
 {
   "devDependencies": {
-    "jso-protector": "file:../jso-protector"
+    "jso-protector": "file:../packages/jso-protector"
   }
 }
 ```
@@ -1318,7 +1318,7 @@ go out on an unverified tree.
 
 ## Payment and API Access
 
-The hosted service checks the account, selected options and quota. The free
+The hosted API validates the account, selected options and quota. The free
 local engine in `javascriptobfuscator-com` works without credentials. The
 Windows `--local` integration uses a separate executable and checks eligibility
 online. See [processing modes](https://javascriptobfuscator.com/what-leaves-your-machine.aspx)
